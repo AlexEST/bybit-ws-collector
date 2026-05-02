@@ -1,0 +1,20 @@
+{
+  "avg_bars_held": 16.634920634920636,
+  "avg_entry_scale_factor": 1.0,
+  "avg_funding_events": 8.333333333333334,
+  "avg_giveback_pct": 0.0534122868871196,
+  "avg_mae_pct": -0.023008610492253195,
+  "avg_mfe_pct": 0.06132008051847558,
+  "avg_return_pct": 0.007907793631355978,
+  "best_trade_net_pnl": 45056.96862645932,
+  "break_even_armed_rate": 0.0,
+  "median_bars_held": 12.0,
+  "stopped_after_positive_excursion_rate": 0.5079365079365079,
+  "total_fees": 23969.66994732,
+  "total_funding_pnl": -38791.207661473614,
+  "total_gross_pnl": 181879.77209999994,
+  "total_net_pnl": 119118.89449120629,
+  "trades": 189,
+  "win_rate": 0.3862433862433862,
+  "worst_trade_net_pnl": -12681.000845878187
+}

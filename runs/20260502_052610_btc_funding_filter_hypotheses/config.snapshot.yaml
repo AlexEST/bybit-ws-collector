@@ -1,0 +1,33 @@
+run_name: btc_funding_filter_hypotheses
+artifact_prefix: btc_funding_filter
+scenarios:
+  control:
+    config: configs/funding_filter/btc_funding_filter_control.yaml
+  p75_25:
+    config: configs/funding_filter/btc_funding_filter_p7525.yaml
+  p80_20:
+    config: configs/funding_filter/btc_funding_filter_p8020.yaml
+  p85_15:
+    config: configs/funding_filter/btc_funding_filter_p8515.yaml
+  p90_10:
+    config: configs/funding_filter/btc_funding_filter_p9010.yaml
+periods:
+  full_sample:
+    start: '2020-04-01'
+    end: null
+  is_2024:
+    start: '2024-01-01'
+    end: '2024-12-31'
+  oos_2025:
+    start: '2025-01-01'
+    end: '2025-12-31'
+  oos_2026:
+    start: '2026-01-01'
+    end: null
+  oos_2025_2026:
+    start: '2025-01-01'
+    end: null
+grid:
+  execution.slippage_bps:
+  - 5.0
+  - 10.0

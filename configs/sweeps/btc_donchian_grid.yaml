@@ -1,0 +1,7 @@
+base_config: configs/btc_donchian_4h.yaml
+sort_by: sharpe
+grid:
+  strategy.donchian_window: [40, 55, 70]
+  strategy.atr_multiplier: [2.5, 3.0, 3.5]
+  strategy.regime_ma_window: [150, 200]
+  execution.slippage_bps: [1.0, 2.0]

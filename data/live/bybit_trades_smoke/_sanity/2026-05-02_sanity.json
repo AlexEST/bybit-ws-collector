@@ -1,0 +1,17 @@
+{
+  "day": "2026-05-02",
+  "trades_path": "data\\live\\bybit_trades_smoke\\2026-05-02.parquet",
+  "daily_klines_path": "data\\raw\\bybit\\klines\\BTCUSDT_1d.csv",
+  "buy_qty": 7.655,
+  "sell_qty": 1.663,
+  "net_taker_delta": 5.992,
+  "buy_count": 128,
+  "sell_count": 70,
+  "total_volume": 9.318,
+  "first_trade_ts": "2026-05-02T06:42:00.603000+00:00",
+  "last_trade_ts": "2026-05-02T06:42:54.518000+00:00",
+  "candle_available": false,
+  "price_change": null,
+  "agreement": "no_candle",
+  "agreement_score": null
+}

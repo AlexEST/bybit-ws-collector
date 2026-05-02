@@ -1,0 +1,10 @@
+{
+  "low_buffer_threshold_pct": 10.0,
+  "max_effective_leverage": 0.9999894462859701,
+  "median_effective_leverage": 0.9998575579844875,
+  "min_liquidation_buffer": 98.8010553825412,
+  "trades": 14,
+  "trades_that_would_touch_liquidation_approx": 0,
+  "trades_with_low_liquidation_buffer": 0,
+  "warnings": []
+}

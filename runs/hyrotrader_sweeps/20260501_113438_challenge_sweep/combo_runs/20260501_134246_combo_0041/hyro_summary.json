@@ -1,0 +1,20 @@
+{
+  "account_size": 5000.0,
+  "best_window_start": "2020-09-23T00:00:00+00:00",
+  "daily_dd_limit": 250.0,
+  "full_two_step_pass_rate": 0.0,
+  "max_loss_limit": 500.0,
+  "max_risk_per_position": 150.0,
+  "median_days_to_phase1": null,
+  "median_days_to_phase2": null,
+  "median_max_daily_dd_usage_pct": 0.11410430927999914,
+  "median_max_loss_usage_pct": 0.07423033866951483,
+  "most_common_breach": null,
+  "phase1_pass_rate": 0.0,
+  "phase1_target": 500.0,
+  "phase2_pass_rate": 0.0,
+  "phase2_target": 250.0,
+  "rule_breach_rate": 0.0,
+  "windows_tested": 71,
+  "worst_window_start": "2021-03-23T00:00:00+00:00"
+}

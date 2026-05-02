@@ -1,0 +1,10 @@
+base_config: C:\Users\Alex\AppData\Local\Temp\pytest-of-Alex\pytest-277\test_challenge_execution_stres0\base.yaml
+grid:
+  execution.slippage_bps:
+  - 5.0
+  - 10.0
+  portfolio.risk_per_trade_pct:
+  - 0.75
+report:
+  output_name: stress
+  summary_csv_name: challenge_execution_stress.csv

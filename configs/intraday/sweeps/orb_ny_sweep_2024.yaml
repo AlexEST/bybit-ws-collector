@@ -1,0 +1,15 @@
+base_config: configs/intraday/bybit_btc_orb_2024.yaml
+max_combos: 200
+
+grid:
+  risk.risk_per_trade_pct: [0.25, 0.50, 0.75]
+  portfolio.risk_per_trade_pct: [0.25, 0.50, 0.75]
+  strategy.or_start_utc: ["13:30"]
+  strategy.or_end_utc: ["14:00"]
+  strategy.breakout_end_utc: ["18:00", "20:00"]
+  strategy.min_range_pct: [0.10, 0.20, 0.30]
+  strategy.max_range_pct: [1.00, 1.50, 2.00]
+  strategy.rr: [1.5, 2.0, 2.5]
+  strategy.atr_filter.min_percentile: [0.20, 0.40]
+  strategy.atr_filter.max_percentile: [0.95]
+  execution.slippage_bps: [5.0, 10.0]

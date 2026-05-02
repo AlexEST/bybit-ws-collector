@@ -1,0 +1,4 @@
+strategy_name,best_2024_total_return,best_2024_target_reached,best_2024_days_to_target,best_2024_profit_factor,best_2024_max_drawdown,best_2024_max_daily_drawdown,best_2024_trades,best_oos_status,robust_candidate_count,notes
+asian_session_breakout,1.6903194656784135,False,,1.1886175111549653,-2.719920247135965,-0.8766287990499132,48,failed,1,
+ema_pullback_trend,-0.8067531954210283,False,,0.8461093833966805,-2.259253410029771,-0.5610573122897344,27,failed,10,
+vwap_mean_reversion,-8.25263210477426,False,,0.2883659591021135,-8.25263210477426,-1.170774511316774,34,failed,10,

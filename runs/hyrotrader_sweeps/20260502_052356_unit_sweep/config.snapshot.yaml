@@ -1,0 +1,10 @@
+base_config: C:\Users\Alex\AppData\Local\Temp\pytest-of-Alex\pytest-278\test_hyro_sweep_creates_expect0\base.yaml
+grid:
+  portfolio.risk_per_trade_pct:
+  - 0.5
+  - 1.0
+  strategy.donchian_n:
+  - 20
+  - 40
+report:
+  output_name: unit_sweep

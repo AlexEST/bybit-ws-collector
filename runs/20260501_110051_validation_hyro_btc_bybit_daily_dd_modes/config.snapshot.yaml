@@ -1,0 +1,7 @@
+base_config: configs/hyrotrader/btc_bybit_hyro_5k_conservative.yaml
+grid:
+  rules.daily_drawdown_mode:
+  - standard_trailing
+  - swing_fixed
+report:
+  output_name: hyro_btc_bybit_daily_dd_modes

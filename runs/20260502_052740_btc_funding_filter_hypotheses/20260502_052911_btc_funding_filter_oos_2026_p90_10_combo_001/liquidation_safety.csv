@@ -1,0 +1,1 @@
+trade_id,entry_time,exit_time,side,entry_price,exit_price,qty,notional,equity_at_entry,effective_leverage,initial_stop_price,stop_distance_pct,estimated_liquidation_buffer_pct,worst_adverse_move_pct,would_touch_liquidation_approx

@@ -1,0 +1,5 @@
+scenario_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,risk_overlays.breakeven.enabled,risk_overlays.breakeven.apply_to_long,risk_overlays.breakeven.apply_to_short,risk_overlays.breakeven.trigger_mfe_r,risk_overlays.breakeven.lock_profit_r,risk_overlays.breakeven.min_bars_before_activation
+combo_001,2,0.02926344451615087,0.02926344451615087,-0.011730294610072245,-0.011730294610072245,0.5,-0.1792066682490493,15.0,True,False,True,1.0,0.0,1
+combo_002,2,0.0575437160903311,0.0575437160903311,0.19335468400749062,0.19335468400749062,0.5,-0.14041946346966705,15.0,True,False,True,1.0,0.25,1
+combo_003,2,0.02588652005946951,0.02588652005946951,-0.035309131619322476,-0.035309131619322476,0.5,-0.1856120289045825,15.0,True,False,True,1.5,0.0,1
+combo_004,2,0.02588652005946951,0.02588652005946951,-0.035309131619322476,-0.035309131619322476,0.5,-0.1856120289045825,15.0,True,False,True,1.5,0.25,1

@@ -1,0 +1,2 @@
+entry_year,trades,win_rate,total_net_pnl,avg_net_pnl,median_net_pnl,avg_return_pct,avg_bars_held,total_fees,total_funding_pnl,profit_factor,avg_mfe_pct,avg_mae_pct,avg_entry_atr_pct
+2020,10,0.4,19985.87225286437,1998.587225286437,-935.152324371979,0.02218738005954417,13.6,899.75560676,-1998.4648403756523,2.8752575926895214,0.07297882582145893,-0.015129136568268758,0.013946856235327865

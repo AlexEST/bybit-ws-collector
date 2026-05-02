@@ -1,0 +1,9 @@
+{
+  "improvement_driven_by_tail": true,
+  "top_negative_delta_pnl": -48556.07117585439,
+  "top_negative_trades_with_fallback": 0,
+  "top_positive_delta_pnl": 137621.7812902178,
+  "top_positive_trades_with_fallback": 0,
+  "total_delta_pnl": 71961.47092514171,
+  "trades": 184
+}

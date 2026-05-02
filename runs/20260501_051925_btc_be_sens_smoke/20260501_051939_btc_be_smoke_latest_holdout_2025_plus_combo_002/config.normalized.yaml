@@ -1,0 +1,41 @@
+symbol: BTCUSDT
+market: binance_usdm_futures
+timeframe: 4h
+start: '2025-01-01'
+end: null
+data:
+  klines_path: data/raw/klines/BTCUSDT_4h.csv
+  funding_path: data/raw/funding/BTCUSDT_funding.csv
+  processed_dir: data/processed
+execution:
+  initial_cash: 100000.0
+  position_size_fraction: 1.0
+  leverage: 1.0
+  fee_rate: 0.0004
+  slippage_bps: 2.0
+  tick_size: 0.1
+  step_size: 0.001
+risk:
+  max_atr_pct: null
+  volatility_target_atr_pct: 0.03
+  min_trade_scale: 0.4
+  max_abs_funding_rate: 0.0008
+  cooldown_bars_after_loss: 6
+  breakeven_enabled: true
+  breakeven_apply_to_long: false
+  breakeven_apply_to_short: true
+  breakeven_trigger_mfe_r: 1.0
+  breakeven_lock_profit_r: 0.25
+  breakeven_min_bars_before_activation: 1
+  break_even_after_mfe_pct: 0.02
+  break_even_apply_to: short_only
+strategy:
+  regime_timeframe: 1d
+  regime_ma_window: 200
+  donchian_window: 55
+  atr_window: 20
+  atr_multiplier: 3.0
+  direction: both
+report:
+  run_name: btc_be_smoke_latest_holdout_2025_plus_combo_002
+  save_processed_dataset: true

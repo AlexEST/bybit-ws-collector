@@ -1,0 +1,26 @@
+base_config: configs/frozen/btc_defensive_combo_frozen.yaml
+run_name: btc_be_sens_smoke_sort
+artifact_prefix: btc_be_smoke_sort
+sort_by: mean_sharpe
+periods:
+- name: bear_repricing_2022
+  start: '2022-01-01'
+  end: '2022-12-31'
+- name: latest_holdout_2025_plus
+  start: '2025-01-01'
+  end: null
+grid:
+  risk_overlays.breakeven.enabled:
+  - true
+  risk_overlays.breakeven.apply_to_long:
+  - false
+  risk_overlays.breakeven.apply_to_short:
+  - true
+  risk_overlays.breakeven.trigger_mfe_r:
+  - 1.0
+  - 1.5
+  risk_overlays.breakeven.lock_profit_r:
+  - 0.0
+  - 0.25
+  risk_overlays.breakeven.min_bars_before_activation:
+  - 1

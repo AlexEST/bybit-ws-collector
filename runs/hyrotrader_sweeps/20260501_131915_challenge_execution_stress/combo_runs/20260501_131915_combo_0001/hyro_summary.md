@@ -1,0 +1,13 @@
+# HyroTrader Challenge Summary
+
+- Account size: `5000.0`
+- Windows tested: `68`
+- Phase 1 pass rate: `5.88%`
+- Phase 2 pass rate: `0.00%`
+- Full two-step pass rate: `0.00%`
+- Median max daily DD usage: `0.16417162349779937`
+- Median max loss usage: `0.11021636543706881`
+- Rule breach rate: `0.00%`
+- Most common breach: `None`
+
+Artifacts: `runs\hyrotrader_sweeps\20260501_131915_challenge_execution_stress\combo_runs\20260501_131915_combo_0001`

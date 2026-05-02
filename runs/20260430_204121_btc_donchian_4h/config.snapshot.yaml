@@ -1,0 +1,27 @@
+symbol: BTCUSDT
+market: binance_usdm_futures
+timeframe: 4h
+start: '2019-09-20'
+end: null
+data:
+  klines_path: data/raw/klines/BTCUSDT_4h.csv
+  funding_path: data/raw/funding/BTCUSDT_funding.csv
+  processed_dir: data/processed
+execution:
+  initial_cash: 100000.0
+  position_size_fraction: 1.0
+  leverage: 1.0
+  fee_rate: 0.0004
+  slippage_bps: 2.0
+  tick_size: 0.1
+  step_size: 0.001
+strategy:
+  regime_timeframe: 1d
+  regime_ma_window: 200
+  donchian_window: 55
+  atr_window: 20
+  atr_multiplier: 3.0
+  direction: both
+report:
+  run_name: btc_donchian_4h
+  save_processed_dataset: true

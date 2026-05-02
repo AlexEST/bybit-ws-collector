@@ -1,0 +1,3 @@
+config_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count
+baseline_last_replay,1,1.5467828087176585,1.5467828087176585,0.6267314171724612,0.6267314171724612,1.0,-0.35038828822652723,189.0
+baseline_mark_stop_replay,1,2.4127577184655853,2.4127577184655853,0.7794824824971447,0.7794824824971447,1.0,-0.3176351681169869,184.0

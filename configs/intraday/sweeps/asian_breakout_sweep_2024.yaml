@@ -1,0 +1,11 @@
+base_config: configs/intraday/bybit_btc_asian_breakout_2024.yaml
+max_combos: 40
+
+grid:
+  risk.risk_per_trade_pct: [0.25, 0.50, 0.75, 1.00]
+  portfolio.risk_per_trade_pct: [0.25, 0.50, 0.75, 1.00]
+  strategy.min_range_pct: [0.2, 0.3, 0.5]
+  strategy.max_range_pct: [1.5, 2.0, 2.5]
+  strategy.rr: [1.5, 2.0, 2.5]
+  strategy.breakout_end_utc: ["10:00", "12:00", "14:00"]
+  execution.slippage_bps: [5.0, 10.0]

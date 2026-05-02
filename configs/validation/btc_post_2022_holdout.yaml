@@ -1,0 +1,17 @@
+run_name: btc_post_2022_holdout
+artifact_prefix: btc_holdout
+scenarios:
+  baseline:
+    config: configs/frozen/btc_baseline_frozen.yaml
+  defensive_combo:
+    config: configs/frozen/btc_defensive_combo_frozen.yaml
+periods:
+  post_2022:
+    start: "2023-01-01"
+    end:
+  post_2023:
+    start: "2024-01-01"
+    end:
+  post_2024:
+    start: "2025-01-01"
+    end:

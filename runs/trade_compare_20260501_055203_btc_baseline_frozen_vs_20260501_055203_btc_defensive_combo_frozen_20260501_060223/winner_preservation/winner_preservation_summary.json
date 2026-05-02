@@ -1,0 +1,10 @@
+{
+  "big_winners_count": 10,
+  "big_winners_worsened": 8,
+  "huge_winners_count": 13,
+  "huge_winners_worsened": 10,
+  "pnl_lost_on_top10pct_winners": 48045.41103948475,
+  "pnl_saved_on_losers": 52976.361051442946,
+  "top10_winners_count": 18,
+  "winner_preservation_ratio": 0.8743083960034611
+}

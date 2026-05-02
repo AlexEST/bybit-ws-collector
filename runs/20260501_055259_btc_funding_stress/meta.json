@@ -1,0 +1,6 @@
+{
+  "periods": 1,
+  "runs": 10,
+  "scenarios": 10,
+  "summary_alias": "runs\\20260501_055259_btc_funding_stress\\funding_stress_summary.csv"
+}

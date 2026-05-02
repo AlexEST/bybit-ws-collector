@@ -1,0 +1,2 @@
+period_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,execution.stop_extra_slippage_bps
+full_sample,6,2.1019009461970843,2.2007189966903553,0.7263265243061857,0.7452205400465708,1.0,-0.35038828822652723,184.83333333333334,0.0

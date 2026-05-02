@@ -1,0 +1,21 @@
+base_config: configs/btc_donchian_4h.yaml
+run_name: btc_donchian_walk_forward
+artifact_prefix: btc_wfo
+start: '2020-01-01'
+end: null
+train_months: 24
+test_months: 6
+anchored: false
+selection_metric: sharpe
+grid:
+  strategy.donchian_window:
+  - 40
+  - 55
+  - 70
+  strategy.atr_multiplier:
+  - 2.5
+  - 3.0
+  - 3.5
+  strategy.regime_ma_window:
+  - 150
+  - 200

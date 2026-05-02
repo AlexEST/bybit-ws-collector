@@ -1,0 +1,10 @@
+{
+  "full_two_step_pass_rate": 0.0,
+  "median_max_daily_dd_usage_pct": 0.0,
+  "median_max_loss_usage_pct": 0.0,
+  "reason": "Pass-rate or risk-usage gates not met.",
+  "rule_breach_rate": 0.0,
+  "status": "research_only",
+  "stop_or_risk_violations": 0,
+  "stress_slippage_10bps_positive": null
+}

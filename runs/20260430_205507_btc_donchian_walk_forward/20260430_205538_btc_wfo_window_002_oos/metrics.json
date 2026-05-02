@@ -1,0 +1,18 @@
+{
+  "annualized_volatility": 0.04625817720748353,
+  "avg_exposure": 0.02717391304347826,
+  "avg_trade_net_pnl": -610.0128935510888,
+  "avg_trade_return": -0.005814125072698739,
+  "bars": 1104.0,
+  "cagr": -0.024094199685541273,
+  "calmar": -0.755428643888986,
+  "final_equity": 98779.9742128978,
+  "initial_equity": 100000.0,
+  "max_drawdown": -0.03189473933832199,
+  "profit_factor": 0.0,
+  "sharpe": -0.5031307725869698,
+  "sortino": -0.6157784323835395,
+  "total_return": -0.01220025787102208,
+  "trades": 2.0,
+  "win_rate": 0.0
+}

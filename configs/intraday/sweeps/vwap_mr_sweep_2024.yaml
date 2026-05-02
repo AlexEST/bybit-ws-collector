@@ -1,0 +1,12 @@
+base_config: configs/intraday/bybit_btc_vwap_mr_2024.yaml
+max_combos: 40
+
+grid:
+  risk.risk_per_trade_pct: [0.25, 0.50, 0.75, 1.00]
+  portfolio.risk_per_trade_pct: [0.25, 0.50, 0.75, 1.00]
+  strategy.vwap_deviation_entry_std: [1.25, 1.5, 1.75, 2.0]
+  strategy.stop_deviation_std: [2.0, 2.5, 3.0]
+  strategy.long_rsi_threshold: [20, 25, 30]
+  strategy.short_rsi_threshold: [70, 75, 80]
+  strategy.tp_mode: [static_entry_vwap]
+  execution.slippage_bps: [5.0, 10.0]

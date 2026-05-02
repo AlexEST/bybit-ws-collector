@@ -1,0 +1,18 @@
+{
+  "avg_delta_maxdd": 0.010246985659420923,
+  "avg_delta_return": -0.004560904675517579,
+  "baseline_oos_maxdd": -0.48351051560098457,
+  "baseline_oos_sharpe": 0.6899545738337521,
+  "baseline_total_oos_return": 6.4895051267580905,
+  "baseline_wins": 10,
+  "defensive_oos_maxdd": -0.5045300452231212,
+  "defensive_oos_sharpe": 0.6942345736169139,
+  "defensive_total_oos_return": 5.831659721201479,
+  "defensive_win_rate": 0.4,
+  "defensive_wins": 10,
+  "defensive_worse_by_more_than_5pct_count": 2,
+  "defensive_worse_than_baseline_count": 10,
+  "median_delta_return": 0.0,
+  "ties": 5,
+  "windows": 25
+}

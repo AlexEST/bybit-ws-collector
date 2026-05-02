@@ -1,0 +1,95 @@
+symbol: BTCUSDT
+market: bybit_linear_futures
+timeframe: 2h
+start: "2020-03-25"
+end:
+
+data:
+  exchange: bybit
+  market_type: linear_perp
+  symbol: BTCUSDT
+  signal_timeframe: 2h
+  regime_timeframe: 1d
+  klines_path: data/raw/bybit/klines/BTCUSDT_2h.csv
+  mark_klines_path: data/raw/bybit/mark_klines/BTCUSDT_2h.csv
+  funding_path: data/raw/bybit/funding/BTCUSDT_funding.csv
+
+execution:
+  exchange: bybit
+  order_type: taker
+  maker_fee_bps: 2.0
+  taker_fee_bps: 5.5
+  slippage_bps: 5.0
+  stop_extra_slippage_bps: 5.0
+  funding_multiplier: 1.0
+  mark_fallback_mode: strict_skip_until_full_coverage
+  price_source_for_signals: last
+  price_source_for_entries: last
+  price_source_for_exits: last
+  price_source_for_stops: mark
+  price_source_for_liquidation: mark
+  tick_size: 0.1
+  step_size: 0.001
+
+portfolio:
+  initial_equity: 5000
+  risk_per_trade_pct: 1.0
+  max_leverage: 2.0
+
+hyro_guardrails:
+  max_firm_risk_per_position_pct: 3.0
+  max_internal_risk_per_trade_pct: 1.5
+  stop_must_exist_at_entry: true
+  reject_trade_if_stop_risk_exceeds_usdt: 150.0
+
+challenge:
+  name: hyrotrader_5k_two_step
+  initial_balance: 5000.0
+  platform: bybit
+  model: two_step
+  phase1_min_trading_days: 10
+  phase2_min_trading_days: 5
+  strict_10_days_each_phase: false
+  phase_balance_mode: reset_each_phase
+
+phase1:
+  profit_target_pct: 10.0
+  min_trading_days: 10
+
+phase2:
+  profit_target_pct: 5.0
+  min_trading_days: 5
+
+rules:
+  daily_drawdown_pct: 5.0
+  max_loss_pct: 10.0
+  max_risk_per_position_pct: 3.0
+  mandatory_stop_loss: true
+  stop_loss_grace_minutes: 5
+  profit_distribution_max_daily_contribution_pct: 40.0
+  include_unrealized_pnl_in_dd: true
+  daily_reset_timezone: UTC
+  daily_drawdown_mode: standard_trailing
+
+min_trading_day:
+  min_notional_pct_initial_balance: 5.0
+  min_abs_trade_pnl_pct_of_trade_value: 1.0
+  count_by: exit_day
+
+challenge_simulation:
+  mode: rolling_windows
+  window_months: 6
+  step_months: 1
+
+strategy:
+  regime_timeframe: 1d
+  regime_ma_window: 200
+  donchian_window: 55
+  atr_window: 20
+  atr_multiplier: 3.0
+  direction: both
+
+report:
+  run_name: btc_bybit_hyro_5k_2h
+  output_name: btc_bybit_hyro_5k_2h
+  save_processed_dataset: true

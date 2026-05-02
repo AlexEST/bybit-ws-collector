@@ -1,0 +1,42 @@
+symbol: BTCUSDT
+market: binance_usdm_futures
+timeframe: 4h
+start: '2021-12-01T00:00:00+00:00'
+end: '2022-06-01T00:00:00+00:00'
+data:
+  klines_path: data/raw/klines/BTCUSDT_4h.csv
+  funding_path: data/raw/funding/BTCUSDT_funding.csv
+  processed_dir: data/processed
+execution:
+  initial_cash: 100000.0
+  position_size_fraction: 1.0
+  leverage: 1.0
+  fee_rate: 0.0004
+  slippage_bps: 2.0
+  tick_size: 0.1
+  step_size: 0.001
+  funding_multiplier: 1.0
+risk:
+  max_atr_pct: null
+  volatility_target_atr_pct: null
+  min_trade_scale: 0.0
+  max_abs_funding_rate: null
+  cooldown_bars_after_loss: 0
+  breakeven_enabled: false
+  breakeven_apply_to_long: true
+  breakeven_apply_to_short: true
+  breakeven_trigger_mfe_r: null
+  breakeven_lock_profit_r: 0.0
+  breakeven_min_bars_before_activation: 0
+  break_even_after_mfe_pct: null
+  break_even_apply_to: both
+strategy:
+  regime_timeframe: 1d
+  regime_ma_window: 200
+  donchian_window: 55
+  atr_window: 20
+  atr_multiplier: 3.0
+  direction: both
+report:
+  run_name: btc_fixed_compare_window_010_baseline
+  save_processed_dataset: true

@@ -1,0 +1,43 @@
+base_config: configs/frozen/btc_baseline_frozen.yaml
+run_name: btc_defensive_ablation
+artifact_prefix: btc_ablation
+periods:
+- name: full_sample
+  start: '2019-09-01'
+  end: null
+scenarios:
+  baseline:
+    overrides: {}
+  breakeven_only:
+    overrides:
+      risk.break_even_after_mfe_pct: 0.02
+      risk.break_even_apply_to: short_only
+  atr_size_scaling_only:
+    overrides:
+      risk.volatility_target_atr_pct: 0.03
+      risk.min_trade_scale: 0.4
+  funding_cap_only:
+    overrides:
+      risk.max_abs_funding_rate: 0.0008
+  cooldown_only:
+    overrides:
+      risk.cooldown_bars_after_loss: 6
+  breakeven_plus_atr_size:
+    overrides:
+      risk.break_even_after_mfe_pct: 0.02
+      risk.break_even_apply_to: short_only
+      risk.volatility_target_atr_pct: 0.03
+      risk.min_trade_scale: 0.4
+  breakeven_plus_cooldown:
+    overrides:
+      risk.break_even_after_mfe_pct: 0.02
+      risk.break_even_apply_to: short_only
+      risk.cooldown_bars_after_loss: 6
+  full_defensive_combo:
+    overrides:
+      risk.break_even_after_mfe_pct: 0.02
+      risk.break_even_apply_to: short_only
+      risk.volatility_target_atr_pct: 0.03
+      risk.min_trade_scale: 0.4
+      risk.max_abs_funding_rate: 0.0008
+      risk.cooldown_bars_after_loss: 6

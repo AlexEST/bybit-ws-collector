@@ -1,0 +1,2 @@
+entry_regime_label,trades,win_rate,total_net_pnl,avg_net_pnl,median_net_pnl,avg_return_pct,avg_bars_held,total_fees,total_funding_pnl,profit_factor,avg_mfe_pct,avg_mae_pct,avg_entry_atr_pct
+bear,12,0.25,-14994.398068528059,-1249.5331723773381,-466.7830342425242,-0.012158850833536497,12.416666666666666,902.39393964,-152.17822888805705,0.2313570135332244,0.04031016069715034,-0.020767851559415938,0.016788148418527788

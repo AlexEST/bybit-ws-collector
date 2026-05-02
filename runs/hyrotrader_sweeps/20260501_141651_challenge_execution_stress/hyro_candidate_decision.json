@@ -1,0 +1,21 @@
+{
+  "best_config_id": "combo_0001",
+  "best_full_pass_rate": 0.0,
+  "best_risk_per_trade_pct": 0.75,
+  "best_rule_breach_rate": 0.0,
+  "best_timeframe": "4h",
+  "best_window_months": 6,
+  "daily_dd_breach_rate": 0.0,
+  "full_two_step_pass_rate": 0.0,
+  "max_loss_breach_rate": 0.0,
+  "median_max_daily_dd_usage_pct": 0.1641716234977993,
+  "median_max_loss_usage_pct": 0.1102163654370687,
+  "passes_10bps_slippage": false,
+  "passes_20bps_slippage": false,
+  "passes_5bps_slippage": false,
+  "reason": "Pass-rate or safety gates not met.",
+  "recommended_action": "do_not_buy_challenge",
+  "rule_breach_rate": 0.0,
+  "status": "research_only",
+  "stop_or_risk_violations": 0
+}

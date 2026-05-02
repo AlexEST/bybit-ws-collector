@@ -1,0 +1,3 @@
+config_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,execution.taker_fee_bps,execution.slippage_bps
+baseline,20,1.2719271750604064,1.3390256103450802,0.548938386705587,0.5825145799569702,1.0,-0.4277118617545612,189.0,4.0,0.0
+defensive_combo,20,1.2021723639023978,1.2675561524305003,0.553990724115841,0.5877756682541634,1.0,-0.43737515944963024,178.0,4.0,0.0

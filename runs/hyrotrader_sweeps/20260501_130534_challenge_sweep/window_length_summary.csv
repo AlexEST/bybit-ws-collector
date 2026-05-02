@@ -1,0 +1,5 @@
+window_months,risk_per_trade_pct,mean_phase1_pass_rate,mean_phase2_pass_rate,mean_full_two_step_pass_rate,mean_rule_breach_rate,mean_target_not_reached_rate,median_days_to_phase1,median_days_to_phase2
+6,0.5,0.0845070422535211,0.0,0.0,0.0,1.0,164.0,
+9,0.5,0.5735294117647058,0.0,0.0,0.0,1.0,232.0,
+12,0.5,0.9076923076923076,0.2307692307692307,0.2307692307692307,0.0,0.7692307692307693,261.0,113.0
+18,0.5,1.0,0.9491525423728814,0.9491525423728814,0.0,0.0508474576271186,261.0,143.5

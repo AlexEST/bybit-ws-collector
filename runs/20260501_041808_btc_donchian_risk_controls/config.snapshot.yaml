@@ -1,0 +1,29 @@
+base_config: configs/btc_donchian_4h.yaml
+run_name: btc_donchian_risk_controls
+artifact_prefix: btc_risk
+periods:
+- name: full_sample
+  start: '2019-09-01'
+  end: null
+- name: bear_repricing_2022
+  start: '2022-01-01'
+  end: '2022-12-31'
+- name: recovery_2023_2024
+  start: '2023-01-01'
+  end: '2024-12-31'
+scenarios:
+- name: baseline
+  overrides: {}
+- name: cooldown_only
+  overrides:
+    risk.cooldown_bars_after_loss: 6
+- name: vol_target_only
+  overrides:
+    risk.volatility_target_atr_pct: 0.03
+    risk.min_trade_scale: 0.4
+- name: defensive_combo
+  overrides:
+    risk.volatility_target_atr_pct: 0.03
+    risk.min_trade_scale: 0.4
+    risk.max_abs_funding_rate: 0.0008
+    risk.cooldown_bars_after_loss: 6

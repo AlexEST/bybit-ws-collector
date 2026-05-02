@@ -1,0 +1,8 @@
+run_name: btc_mark_replay_comparison
+artifact_prefix: btc_mark_replay
+export_summary_filename: mark_replay_comparison.csv
+scenarios:
+  baseline_last_replay:
+    config: configs/frozen/btc_baseline_realistic_costs.yaml
+  baseline_mark_stop_replay:
+    config: configs/frozen/btc_baseline_mark_replay.yaml

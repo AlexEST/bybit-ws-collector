@@ -1,0 +1,7 @@
+{
+  "base_asset": "BTC",
+  "quote_asset": "USDT",
+  "step_size": 0.001,
+  "symbol": "BTCUSDT",
+  "tick_size": 0.1
+}

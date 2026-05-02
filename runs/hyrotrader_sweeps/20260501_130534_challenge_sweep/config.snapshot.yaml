@@ -1,0 +1,37 @@
+base_config: configs/hyrotrader/btc_bybit_hyro_5k_conservative.yaml
+max_combos: 4
+grid:
+  portfolio.risk_per_trade_pct:
+  - 0.5
+  - 0.75
+  - 1.0
+  - 1.25
+  - 1.5
+  portfolio.max_leverage:
+  - 1.0
+  - 1.5
+  - 2.0
+  strategy.donchian_n:
+  - 20
+  - 30
+  - 40
+  - 55
+  - 75
+  - 100
+  strategy.atr_mult:
+  - 2.5
+  - 3.0
+  - 4.0
+  - 5.0
+  challenge_simulation.window_months:
+  - 6
+  - 9
+  - 12
+  - 18
+  - 24
+  challenge_simulation.step_months:
+  - 1
+  challenge.daily_drawdown_mode:
+  - standard_trailing
+report:
+  output_name: challenge_sweep

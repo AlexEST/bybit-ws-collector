@@ -1,0 +1,8 @@
+ts_utc,event_type,last_trade_ts_utc,message
+2026-05-02T06:41:56.155030+00:00,connected,,wss://stream.bybit.com/v5/public/linear
+2026-05-02T06:41:56.157198+00:00,subscribed,,publicTrade.BTCUSDT
+2026-05-02T06:42:09.510975+00:00,heartbeat,2026-05-02T06:42:09.671000+00:00,buffer_rows=18;secs_since_last_msg=0.2
+2026-05-02T06:42:24.541148+00:00,flushed_day,2026-05-02T06:42:24.381000+00:00,"{""2026-05-02"": 132}"
+2026-05-02T06:42:24.541754+00:00,heartbeat,2026-05-02T06:42:24.381000+00:00,buffer_rows=0;secs_since_last_msg=0.3
+2026-05-02T06:42:39.550143+00:00,heartbeat,2026-05-02T06:42:38.400000+00:00,buffer_rows=47;secs_since_last_msg=1.2
+2026-05-02T06:42:54.988041+00:00,flushed_day,2026-05-02T06:42:54.518000+00:00,"{""2026-05-02"": 66}"

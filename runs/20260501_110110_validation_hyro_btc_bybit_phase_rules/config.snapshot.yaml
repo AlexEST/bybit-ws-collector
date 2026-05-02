@@ -1,0 +1,10 @@
+base_config: configs/hyrotrader/btc_bybit_hyro_5k_conservative.yaml
+grid:
+  challenge.phase_balance_mode:
+  - reset_each_phase
+  - cumulative
+  challenge.strict_10_days_each_phase:
+  - false
+  - true
+report:
+  output_name: hyro_btc_bybit_phase_rules
