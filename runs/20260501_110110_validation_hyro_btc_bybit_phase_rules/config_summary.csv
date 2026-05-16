@@ -1,2 +1,0 @@
-config_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,challenge.phase_balance_mode,challenge.strict_10_days_each_phase
-base_config,4,0.06995420197698898,0.06995420197698898,0.7913682411484113,0.7913682411484113,1.0,-0.015561610079551591,175.0,reset_each_phase,False

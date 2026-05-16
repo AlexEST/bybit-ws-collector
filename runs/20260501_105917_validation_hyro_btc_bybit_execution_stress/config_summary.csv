@@ -1,2 +1,0 @@
-config_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,execution.slippage_bps,execution.stop_extra_slippage_bps,execution.taker_fee_bps
-base_config,12,0.05391636239791039,0.05545188712805671,0.610247507026079,0.6255376861440181,1.0,-0.024323819742745667,175.0,5.0,0.0,5.5

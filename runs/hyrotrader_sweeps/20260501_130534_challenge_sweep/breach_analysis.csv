@@ -1,2 +1,0 @@
-breach_reason,phase,year,window_start,risk_per_trade_pct,timeframe,count,pct_of_windows,median_equity_at_breach,median_daily_dd_usage_pct,median_max_loss_usage_pct,median_trades_before_breach,median_days_before_breach
-target_not_reached,mixed,,,0.5,4h,192.0,0.7050195567144719,,0.1308441494565613,0.1223233099064386,48.75,246.5

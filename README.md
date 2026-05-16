@@ -29,6 +29,93 @@ Transparent Python research framework for BTCUSDT trend-following backtests on B
 - HyroTrader-style two-step challenge simulator (research-only)
 - run artifacts: metrics, trades, equity curves, plots, signal tables and markdown summaries
 
+## Research Results Summary (as of 2026-05)
+
+Honest summary of strategies tested through the research arc. All tests used realistic Bybit costs (taker 5 bps + slippage 10 bps) with pre-registered gates committed before running, and were honored on failure (no parameter iteration after a gate result).
+
+### Single-strategy backtests on BTC and BTC+ETH
+
+| Strategy | Universe | Period | Result | Status |
+|---|---|---|---|---|
+| **Donchian-4h baseline** | BTC | 2020–2026 | +110.99% / PF 1.25 / MaxDD −33% | ✓ structural edge confirmed |
+| **Donchian-4h baseline** | ETH | 2020–2026 | +53.74% / PF 1.20 / MaxDD −50% | ✓ structural edge confirmed |
+| Donchian-4h baseline | SOL | 2021–2026 | OOS 2025 −16% / PF 0.63 | ✗ OOS fail |
+| Donchian-4h baseline | XRP | 2020–2026 | OOS 2025+2026 +1% / PF 1.01 | ✗ OOS fail (deceptive IS+90%) |
+| Donchian-4h baseline | DOGE | 2021–2026 | full −32% / PF 0.89 / MaxDD −71% | ✗ broken |
+| Donchian-4h baseline | BNB | 2021–2026 | flat both periods (PF ≈ 1.00) | ✗ no edge |
+| Donchian-1d (alt timeframe) | BTC+ETH | 2020–2026 | CAGR 3.45% / MaxDD −10.67% / Sharpe 0.52 | ≈ comparable, not better than 4h |
+| Asian session breakout | BTC intraday | 2024 | return −3.87% / PF 0.91 | ✗ broken |
+| EMA pullback trend | BTC intraday | 2024 | return −5.85% / PF 0.78 | ✗ broken |
+| VWAP mean reversion | BTC intraday | 2024 | return −8.40% / PF 0.19 | ✗ broken |
+| ORB + sniper + ATR filter | BTC intraday | 2024 | return −0.66% / PF 0.98 | ✗ flat, no edge |
+| Funding-percentile filter (forward) | BTC Donchian | OOS | reverse = forward on OOS | ✗ ambiguous (failed falsification) |
+| **Bollinger reversion (BB 20, 2)** | BTC+ETH 4h | 2020–2026 | BTC PF 0.71 / MaxDD −33% · ETH PF 0.96 | ✗ structurally broken on crypto perps |
+| **CVD divergence base-rate test** | live Bybit trades | 3 days, n=38 swings | lift −21% vs random | ✗ clean falsification |
+
+**Verdict: only Donchian-4h on BTC and ETH passes the structural-edge bar.** SOL/XRP/DOGE/BNB all fail OOS at identical parameters — strategy is BTC+ETH-specific, not "crypto in general".
+
+### BTC+ETH risk-reduced portfolio: project's best benchmark
+
+Same Donchian-4h strategy, run on BTC + ETH simultaneously at `position_size_fraction=0.20` each (total exposure 0.40), per-trade risk cap 1.5%, mandatory stop. **Full-history (2020-04 → 2026-05, 6 years):**
+
+| Metric | Value |
+|---|---:|
+| Total return | +33.42% |
+| CAGR | +4.85% |
+| Sharpe (annualized) | 0.542 |
+| Max drawdown | **−12.81%** (2023-06-18) |
+| Longest underwater stretch | **~778 days (>2 years)** |
+| 2021 (bull year) | **−4.73% / PF 0.79** (LOSING) |
+| Total trades | 307 (BTC 173, ETH 134) |
+| Profit factor | 1.282 |
+
+Year-by-year shows the strategy depends on trend persistence: it makes most of its money in 2024-2025 trends, gets whipsawed in choppy 2021 and 2023.
+
+### Prop-firm challenge gate tests
+
+Two pre-registered single-shot tests under different rule sets, identical strategy at risk-reduced sizing:
+
+**HyroTrader 5K (trailing 5% daily DD, 10% max loss, +10% target):**
+- 5 of 6 conditions PASS (0 daily-DD breaches, 0 max-loss breaches, PF 1.81, MaxDD −5.44%, 36 trades)
+- 1 condition FAIL: return +9.50% (missed +10% target by 0.5pp over 17 months OOS)
+- Per pre-registration: FAIL
+
+**CFT 5K 2-Phase (static 10% max DD, +8% then +5% targets):**
+- Phase 1 (+8%) reached 2025-11-21, Phase 2 (+5%) reached 2026-02-05
+- 0 max-DD breaches, 0 daily-DD breaches
+- Worst-ever equity $4,943 vs $4,500 floor (never close to breach)
+- 13 trading days in Phase 1, 8 in Phase 2 (well above 5-day minimum)
+- **Strategy structurally PASSES CFT challenge mechanics on backtest.**
+- 1 condition FAIL: combined PF over path-to-targets = 1.28 < self-imposed 1.6 quality gate
+- Per pre-registration: FAIL
+
+**Outcome: legitimately AMBIGUOUS, not closed.** The CFT result demonstrates the strategy clears prop-firm challenge mechanics on this OOS slice. The PF gate was a self-imposed quality bar that wasn't reached. Critical caveat: max DD of −12.81% in 2023 (visible in full-history) WOULD have breached both rules if we'd been live since 2020. OOS 2025+2026 was a relatively favorable window.
+
+### Improvement attempts (mean-reversion overlay, alt-coin extension, alt timeframe)
+
+- **Bollinger reversion as standalone or overlay**: pre-registered FAIL on 3 of 6 conditions by huge margins. PF 0.71 BTC. Direction CLOSED. Combined Donchian+MR portfolio test cancelled.
+- **Universe extension (XRP/DOGE/BNB)**: all 3 fail individual asset gate. 4 of 6 tested alts fail same OOS test. Donchian-4h does not generalize.
+- **Daily timeframe variant (Donchian-20)**: comparable, not materially better. Shorter underwater (131 days vs 778) but lower CAGR and weaker OOS performance.
+
+### Honest conclusion
+
+OHLCV+TA research queue on BTC+ETH 4h is **structurally saturated**:
+
+- Donchian-trend on BTC+ETH is the only validated alpha.
+- Parameter variations and asset extensions don't escape the structural ceiling (Sharpe ~0.5, CAGR 3-5%, max DD 10-13%).
+- Mean-reversion (canonical BB) doesn't work on crypto perps at this granularity.
+- CVD divergence on aggregated 1-min trades doesn't predict swings (lift −21% vs random).
+
+**Project's best strategy** = BTC+ETH risk-reduced Donchian-4h. Passes CFT challenge mechanics on OOS backtest. Real-money deployment is a **business-plane decision** with material risk: full-history max DD breaches the 10% rule, OOS-only validation depends on the favorable 2025-2026 window not being repeated by a 2021/2023-style chop period.
+
+### Legitimate next steps (NOT yet executed)
+
+1. **Paper trading the BTC+ETH risk-reduced benchmark on live Bybit data for 1-2 months.** Lowest cost, highest information value. Binary signal whether current regime is favorable or not.
+2. **Market-neutral pair trading on BTC/ETH ratio** as a structurally different paradigm. Funding costs are the main risk; needs separate pre-registered test.
+3. **Fundamentally new data sources** (order flow / cross-exchange basis / on-chain flows) — multi-week infra projects, not improvements of the existing strategy.
+
+Detailed memory entries in `C:\Users\Alex\.claude\projects\e--01-CODE-01-TRADING-BINANCE-STRATEGY-RESEARCH\memory\` track each closed direction with anti-iteration rules.
+
 ## Install
 
 ```bash
@@ -659,29 +746,21 @@ Backtest uses OHLC candles and simplified execution assumptions. For Binance Fut
 
 Design note: [docs/mark_price_replay_todo.md](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/docs/mark_price_replay_todo.md>)
 
-## Current Decision Status
+## Current Decision Status (2026-05)
 
-Baseline realistic-costs remains the primary candidate. Defensive combo is experimental.
-Mark replay result is promising, but paper status is conditional on strict zero-fallback rerun review.
+**Superseded by the [Research Results Summary](#research-results-summary-as-of-2026-05) section at the top of this README.** Earlier framing of "primary candidate / defensive combo / mark-replay pending" no longer reflects the project state.
 
-Reason:
+Current honest position:
 
-- mixed fixed rolling WFO evidence
-- negative matched trade delta in full-sample pairwise comparison
-- weak execution stress performance across realistic cost cells
-- possible winner truncation / convexity loss
-- high slippage sensitivity
-- mark-price replay can degrade stop behavior and must be included in paper-readiness checks
-- full-sample mark replay can include fallback bars and should not be treated as strict evidence
+- **Project's best strategy** is BTC+ETH risk-reduced Donchian-4h (sizing 0.20 each, risk 1.5%, mandatory stop, 10 bps slippage). It is the only strategy that has demonstrably cleared a prop-firm 2-phase challenge mechanics on OOS backtest.
+- **Two pre-registered prop-firm gate tests** (HyroTrader trailing-DD and CFT 2-Phase static-DD) both FAILED on 1 of 6 conditions each. HT missed the +10% return target by 0.5pp. CFT cleared challenge mechanics but missed a self-imposed PF quality gate (1.28 vs 1.6).
+- **Outcome is legitimately ambiguous, not closed.** Per pre-registration discipline, no further research-iteration is allowed (no parameter sweeps, no gate adjustments). Deploy-decision is decoupled to a separate business plane.
+- **Full-history caveat (critical):** the strategy has a max drawdown of −12.81% in 2023-06 and a longest underwater stretch of ~778 days. If we'd been live since 2020, either prop-firm rule set would have BREACHED in 2023. OOS 2025+2026 was a favorable window; do not assume the next window will be similar.
+- **Improvement attempts all closed:** mean-reversion (Bollinger) failed structurally, alt-coin universe extension (XRP/DOGE/BNB) failed for 4 of 6 tested alts, daily timeframe variant gave comparable not better numbers. OHLCV+TA research queue is saturated for this universe.
 
-Next required evidence before live/paper:
+This framework is still research/paper-preparation only. It does not implement live trading. Passing simulated backtests does not prove live profitability.
 
-1. positive performance at fee 5 bps + slippage 5 bps
-2. acceptable performance at slippage 10 bps
-3. strict mark-price replay with zero fallback bars
-4. paper trading with real order simulation
-
-This framework is still research/paper-preparation only. It does not implement live trading. Passing backtests does not prove live profitability. Mark-price replay is required before any serious paper/live decision.
+**Next legitimate step before any prop-firm-challenge purchase: 1-2 months of paper trading on live Bybit data, not another backtest variant.**
 
 ## Main Files
 

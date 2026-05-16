@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data — fetched market data, downloadable from exchanges
+/data/raw/
+/data/processed/
+/data/live/
+
+# Run artifacts — large and reproducible from configs
+/runs/
+
+# Railway local link metadata
+.railway/
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.local

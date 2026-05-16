@@ -1,2 +1,0 @@
-period_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,risk.break_even_after_mfe_pct,risk.break_even_apply_to,risk.volatility_target_atr_pct,risk.min_trade_scale,risk.max_abs_funding_rate,risk.cooldown_bars_after_loss
-full_sample,8,1.8874411265806539,1.8923377403613313,0.7005662812612259,0.7021635653410059,1.0,-0.356953288842659,185.75,0.02,short_only,0.03,0.4,0.0008,6.0

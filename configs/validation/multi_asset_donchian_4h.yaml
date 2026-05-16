@@ -1,0 +1,24 @@
+run_name: multi_asset_donchian_4h
+artifact_prefix: multi_asset
+configs:
+  btc:
+    path: configs/multi_asset/btc_donchian_4h_bybit.yaml
+  eth:
+    path: configs/multi_asset/eth_donchian_4h_bybit.yaml
+  sol:
+    path: configs/multi_asset/sol_donchian_4h_bybit.yaml
+periods:
+  full_sample:
+    start:
+    end:
+  is_2024:
+    start: "2024-01-01"
+    end: "2024-12-31"
+  oos_2025:
+    start: "2025-01-01"
+    end: "2025-12-31"
+  oos_2025_2026:
+    start: "2025-01-01"
+    end:
+grid:
+  execution.slippage_bps: [5.0, 10.0]

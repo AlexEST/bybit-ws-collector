@@ -1,9 +1,0 @@
-config_name,fee_bps,max_slippage_bps_with_positive_CAGR,max_slippage_bps_with_positive_Sharpe,max_slippage_bps_with_profit_factor_above_1,max_slippage_bps_with_calmar_above_0
-baseline,4.0,20.0,20.0,20.0,20.0
-baseline,5.0,20.0,20.0,20.0,20.0
-baseline,7.5,20.0,20.0,20.0,20.0
-baseline,10.0,20.0,20.0,20.0,20.0
-defensive_combo,4.0,20.0,20.0,20.0,20.0
-defensive_combo,5.0,20.0,20.0,20.0,20.0
-defensive_combo,7.5,20.0,20.0,20.0,20.0
-defensive_combo,10.0,20.0,20.0,20.0,20.0

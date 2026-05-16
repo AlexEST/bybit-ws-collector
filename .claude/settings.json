@@ -4,7 +4,11 @@
       "PowerShell(*)",
       "Bash(*)",
       "Edit(*)",
-      "Write(*)"
+      "Write(*)",
+      "Bash(railway ssh *)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\Alex\\.claude\\projects\\e--01-CODE-01-TRADING-BINANCE-STRATEGY-RESEARCH"
     ]
   }
 }

@@ -1,2 +1,0 @@
-exit_reason,trades,win_rate,total_net_pnl,avg_net_pnl,median_net_pnl,avg_return_pct,avg_bars_held,total_fees,total_funding_pnl,profit_factor,avg_mfe_pct,avg_mae_pct,avg_entry_atr_pct
-atr_stop,16,0.5,788.0722557965267,49.25451598728292,4.887594191877248,0.01249972837657614,18.3125,81.53227065,-81.07437355347201,2.0065293270622258,0.05863120821380051,-0.01391177796404388,0.014921762281837166

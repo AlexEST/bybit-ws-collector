@@ -1,2 +1,0 @@
-period_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,execution.funding_multiplier
-full_sample,10,1.9277032782019379,1.894755705014877,0.7082686250825457,0.7084313919679398,1.0,-0.3558405770927172,183.5,0.0

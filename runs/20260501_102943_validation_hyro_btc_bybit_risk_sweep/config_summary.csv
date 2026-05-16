@@ -1,2 +1,0 @@
-config_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,portfolio.risk_per_trade_pct,portfolio.max_leverage,strategy.donchian_n,strategy.atr_mult,hyro_risk_overlays.daily_dd_soft_stop.enabled,hyro_risk_overlays.target_protection.enabled
-base_config,240,0.11137871297291985,0.08932148302803444,0.8723425630576875,0.8794754787040766,1.0,-0.060433035406279534,119.5625,0.2,1.0,40,3.0,True,True

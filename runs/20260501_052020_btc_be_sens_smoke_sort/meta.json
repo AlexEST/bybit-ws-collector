@@ -1,6 +1,0 @@
-{
-  "base_config": "configs\\frozen\\btc_defensive_combo_frozen.yaml",
-  "periods": 2,
-  "runs": 8,
-  "scenarios": 4
-}

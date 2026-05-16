@@ -1,0 +1,23 @@
+symbol: ETHUSDT
+timeframe: 4h
+start: "2020-04-01"
+end:
+data:
+  klines_path: data/raw/bybit/klines/ETHUSDT_4h.csv
+execution:
+  initial_cash: 5000.0
+  position_size_fraction: 0.20
+  leverage: 1.0
+  taker_fee_bps: 5.0
+  slippage_bps: 10.0
+  tick_size: 0.01
+  step_size: 0.01
+  risk_per_trade_fraction: 0.015
+strategy:
+  bb_window: 20
+  bb_std_mult: 2.0
+  atr_window: 14
+  atr_stop_mult: 2.0
+  direction: both
+report:
+  run_name: eth_br_4h_full

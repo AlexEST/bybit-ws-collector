@@ -1,2 +1,0 @@
-period_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,data.start
-full_sample,3,2.124099415216276,2.4127577184655853,0.7285654607222503,0.7794824824971447,1.0,-0.35038828822652723,185.66666666666666,2019-12-23T08:00:00+00:00

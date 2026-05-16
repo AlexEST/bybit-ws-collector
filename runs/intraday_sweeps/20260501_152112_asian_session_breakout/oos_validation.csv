@@ -1,4 +1,0 @@
-candidate_id,strategy_name,period,total_return_pct,target_reached,days_to_reach_10pct_profit_target,profit_factor,max_drawdown_pct,max_daily_drawdown_pct,sharpe_ratio,number_of_trades,daily_dd_stop_count,total_dd_stop_triggered,candidate_passed_oos,run_dir
-combo_0013,asian_session_breakout,oos_2025,-8.144051462435709,False,,0.6126792001700943,-12.405348563172625,-2.3853276934634127,-1.4335227550240335,46,0,True,False,runs\intraday_oos\20260501_173634_asian_session_breakout
-combo_0013,asian_session_breakout,oos_2026,-0.10312811993752335,False,,0.9891390609811658,-3.8405006106081774,-1.9984596687205949,-0.010167797458580164,24,0,False,False,runs\intraday_oos\20260501_173640_asian_session_breakout
-combo_0013,asian_session_breakout,full_available,-8.082465986058763,False,,0.49068564709945794,-8.30906947836727,-2.211080462246825,-0.7254915781913278,35,0,True,False,runs\intraday_oos\20260501_173808_asian_session_breakout

@@ -1,0 +1,39 @@
+symbol: ETHUSDT
+market: bybit_linear_futures
+timeframe: 1d
+start: "2020-04-01"
+end:
+data:
+  klines_path: data/raw/bybit/klines/ETHUSDT_1d.csv
+  funding_path: data/raw/bybit/funding/ETHUSDT_funding.csv
+  processed_dir: data/processed
+execution:
+  initial_cash: 5000.0
+  position_size_fraction: 0.20
+  leverage: 1.0
+  taker_fee_bps: 5.0
+  slippage_bps: 10.0
+  stop_extra_slippage_bps: 0.0
+  funding_multiplier: 1.0
+  mark_fallback_mode: allow_last_fallback
+  price_source_for_signals: last
+  price_source_for_stops: last
+  price_source_for_liquidation: last
+  price_source_for_entries: last
+  price_source_for_exits: last
+  tick_size: 0.01
+  step_size: 0.01
+  risk_per_trade_fraction: 0.015
+  stop_must_exist_at_entry: true
+  reject_trade_if_stop_risk_exceeds_usdt: 75.0
+risk: {}
+strategy:
+  regime_timeframe: 1d
+  regime_ma_window: 200
+  donchian_window: 20
+  atr_window: 20
+  atr_multiplier: 3.0
+  direction: both
+report:
+  run_name: eth_donchian_1d_riskreduced
+  save_processed_dataset: false

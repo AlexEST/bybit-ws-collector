@@ -1,3 +1,0 @@
-period_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,risk_overlays.breakeven.enabled,risk_overlays.breakeven.apply_to_long,risk_overlays.breakeven.apply_to_short,risk_overlays.breakeven.trigger_mfe_r,risk_overlays.breakeven.lock_profit_r,risk_overlays.breakeven.min_bars_before_activation
-bear_repricing_2022,4,-0.15260532941514454,-0.16414859612082855,-1.0257966560194935,-1.1163832653726309,0.0,-0.1856120289045825,12.0,True,False,True,1.0,0.0,1
-latest_holdout_2025_plus,4,0.22189542977785504,0.21929856069644893,1.0812997190988802,1.0693438391432362,1.0,-0.10932384529417571,18.0,True,False,True,1.0,0.0,1

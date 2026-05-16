@@ -1,9 +1,0 @@
-baseline_config: configs/frozen/btc_baseline_frozen.yaml
-defensive_config: configs/frozen/btc_defensive_combo_frozen.yaml
-walk_forward:
-  test_months: 6
-  step_months: 3
-  start: '2019-09-01'
-  end: null
-report:
-  output_name: btc_fixed_compare

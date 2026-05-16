@@ -1,6 +1,0 @@
-{
-  "base_config": "configs\\btc_donchian_4h.yaml",
-  "periods": 3,
-  "runs": 15,
-  "scenarios": 5
-}

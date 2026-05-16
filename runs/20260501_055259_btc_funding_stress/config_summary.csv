@@ -1,3 +1,0 @@
-config_name,runs,mean_total_return,median_total_return,mean_sharpe,median_sharpe,positive_return_rate,worst_max_drawdown,mean_trade_count,execution.funding_multiplier
-baseline,5,2.0064858051215984,1.961248973780961,0.7050362477486373,0.7052853369140282,1.0,-0.3424392406390413,189.0,0.0
-defensive_combo,5,1.8489207512822774,1.8282624362487927,0.7115010024164542,0.7115774470218514,1.0,-0.3558405770927172,178.0,0.0

@@ -1,3 +1,0 @@
-window_id,breach_reason,phase1_days_to_target,phase2_days_to_target,max_daily_dd_usage_pct,max_loss_usage_pct,total_return,trades,profit_factor
-w1,,20,35,0.4,0.3,0.1,10,1.1
-w2,target_not_reached,,,0.5,0.4,-0.05,8,0.9

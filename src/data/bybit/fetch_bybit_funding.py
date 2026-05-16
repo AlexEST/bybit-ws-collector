@@ -68,7 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--start", default="2019-12-23")
     parser.add_argument("--end")
     parser.add_argument("--category", default="linear")
-    parser.add_argument("--output", default="data/raw/bybit/funding/BTCUSDT_funding.csv")
+    parser.add_argument("--output", default=None, help="Output CSV path. Defaults to data/raw/bybit/funding/<symbol>_funding.csv")
     return parser
 
 
@@ -80,7 +80,7 @@ def main() -> None:
         end=args.end,
         category=args.category,
     )
-    path = Path(args.output)
+    path = Path(args.output) if args.output else Path(f"data/raw/bybit/funding/{args.symbol}_funding.csv")
     save_bybit_funding(frame, path)
     print(f"Saved {len(frame)} rows to {path}")
 
