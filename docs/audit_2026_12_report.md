@@ -35,11 +35,11 @@ max drawdown -12.8% -> -13.2%, longest underwater 778 -> 877 days.
 - **The "17-month OOS" had about 9 months of trading.** Configs with `start: 2025-01-01` cut the
   history, so MA200 warmed up inside the window. First entries: ETH 2025-07-20, BTC 2025-08-10.
 - **`walk_forward.py` has the same flaw.** Its 6-month test windows are shorter than the 200-day warm-up:
-  0 trades with MA200 and 1-2 with MA150 in every window. Its output carries no information. Not fixed here.
+  0 trades with MA200 and 1-2 with MA150 in every window. Its output carried no information. Fixed since, see section 6.
 - **BTC+ETH was chosen after seeing the 2025-2026 result of six assets**, so that window is not out-of-sample for the choice.
 - **Profit is concentrated.** Without its five best trades BTC goes from +55% to -36%.
 
-Both prop-firm gates still FAIL after the fix, with a cold or a warm start.
+Both prop-firm gates still FAIL after the fix, with a cold or a warm start (section 6).
 
 ## 3. What held up
 
@@ -71,6 +71,50 @@ Sharpe ratio:
   slippage: BTC returns +82% at 5 bps and +55% at 10 bps, so cost matters more than parameters.
 - Do not tune further on this data. Every window up to 2026-12-21 is now used.
 
+## 6. Follow-up: indicator warm-up fixed
+
+A run that starts later than its data now reads earlier history to warm the indicators and trades from the
+first bar of the window. Metrics cover the window only. This applies to `run_backtest`, `validation`,
+`walk_forward` and the prop-firm gates. No config was edited. "Before" below is the code at `f153caa`,
+which already has the lookahead fix, so the difference is the warm-up alone.
+
+**Walk-forward**, BTC, 8 test windows 2022-2025, 4 bps fee + 2 bps slippage (optimistic costs):
+
+| | Before | After |
+|---|---:|---:|
+| Trades | 13 | 127 |
+| Return | +31.0% | +30.4% |
+| Sharpe | 0.77 | 0.38 |
+| Profit factor | 2.71 | 1.12 |
+| Max drawdown | -13.2% | -46.4% |
+
+The similar return is a coincidence: single windows moved by up to 34 points. Half of the windows are positive.
+
+**Six assets, 2025-01-01 to 2026**, 5 bps fee + 10 bps slippage:
+
+| Asset | Trades, before | Return, before | PF, before | Trades, after | Return, after | PF, after |
+|---|---:|---:|---:|---:|---:|---:|
+| BTC | 17 | +21.8% | 2.02 | 35 | +8.4% | 1.20 |
+| ETH | 17 | +21.6% | 1.57 | 33 | +45.6% | 1.52 |
+| SOL | 24 | -5.9% | 0.89 | 38 | +17.5% | 1.17 |
+| XRP | 20 | +0.2% | 1.01 | 36 | +20.1% | 1.27 |
+| DOGE | 28 | -29.1% | 0.61 | 39 | -11.3% | 0.90 |
+| BNB | 27 | -3.1% | 0.94 | 49 | -22.9% | 0.71 |
+
+- **The reason for choosing BTC+ETH is gone.** SOL and XRP were rejected for failing this window. With a warm
+  start both are positive and both beat BTC. This is not evidence of an edge on SOL or XRP: 36-38 trades each,
+  on data already seen.
+- **Gates still FAIL, each on profit factor only.** Hyro: PF 1.84 -> 1.58 (needs 1.6), trades 34 -> 68; before,
+  it failed on return instead. CFT: PF 1.25 -> 1.31; its trading-day condition now passes.
+- **BTC baseline from 2024**: return +24.0% -> +14.2%, Sharpe 1.17 -> 0.60, max drawdown -10.9% -> -22%.
+- Full-history BTC changes from 164 trades and +54.6% to 165 and +53.0%, because the data starts 7 days before
+  the config does. Section 1 uses the config start as the first bar and is unchanged. The verdict and the
+  holdout table are unchanged too: the holdout does not use this code.
+
+Known and not fixed: `configs/walk_forward/btc_fixed_strategy_compare.yaml` steps 3 months with 6-month tests, so
+its stitched curve has 27,344 rows for 14,192 distinct bars. Its total return, Sharpe and drawdown count most
+periods twice and should not be quoted.
+
 ## Deviations and data notes
 
 - Bybit returned error 10016 for old ETH klines. ETH bars before 2026-04-15 come from the stored file;
@@ -83,6 +127,11 @@ Sharpe ratio:
 ```bash
 python -m src.research.run_audit_holdout
 python -m src.research.audit_diagnostics
+# section 6
+python -m src.research.walk_forward --config configs/validation/btc_walk_forward.yaml
+python -m src.research.validation --config configs/validation/multi_asset_donchian_4h.yaml
+python -m src.research.validation --config configs/validation/multi_asset_donchian_4h_extended.yaml
+python -m src.research.validation --config configs/validation/btc_post_2022_holdout.yaml
 ```
 
 Data: `data/raw/audit_2026_12/` (gitignored), Bybit and Binance public endpoints.
