@@ -1,14 +1,20 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import matplotlib
 import pandas as pd
+import pytest
 import yaml
 
 from src.backtest.engine import BacktestResult
 from src.backtest.metrics import compute_metrics
-from src.research.fixed_wfo_compare import generate_fixed_test_windows, run_fixed_wfo_compare
+from src.research.fixed_wfo_compare import generate_fixed_test_windows, non_overlapping_windows, run_fixed_wfo_compare
+from tests.helpers_market import write_swinging_market, write_yaml
+
+matplotlib.use("Agg")
 
 
 def test_generate_fixed_test_windows() -> None:
@@ -148,3 +154,48 @@ def test_fixed_wfo_compare_uses_fixed_configs_without_optimization(tmp_path, mon
     assert all(call["strategy"]["donchian_window"] == 55 for call in defensive_calls)
     assert all("risk" not in call or call["risk"].get("breakeven_enabled") is not True for call in baseline_calls)
     assert all(call["risk"]["breakeven_enabled"] is True for call in defensive_calls)
+
+
+@pytest.mark.parametrize(
+    ("test_months", "step_months", "expected_start_months"),
+    [(6, 3, [1, 7]), (6, 6, [1, 7]), (3, 2, [1, 5, 9]), (2, 4, [1, 5, 9])],
+)
+def test_non_overlapping_windows_start_after_the_last_kept_one_ends(
+    test_months: int, step_months: int, expected_start_months: list[int]
+) -> None:
+    windows = generate_fixed_test_windows(
+        start="2020-01-01", end_exclusive="2021-01-01", test_months=test_months, step_months=step_months
+    )
+
+    kept = non_overlapping_windows(windows)
+
+    assert [window["start"].month for window in kept] == expected_start_months
+
+
+def test_overlapping_windows_count_each_period_once_in_the_totals(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    market_config = write_swinging_market(tmp_path) | {"start": "2023-01-01"}
+    write_yaml("baseline.yaml", market_config)
+    write_yaml("defensive.yaml", market_config | {"strategy": market_config["strategy"] | {"atr_multiplier": 3.0}})
+    comparison = {
+        "baseline_config": "baseline.yaml",
+        "defensive_config": "defensive.yaml",
+        "walk_forward": {"start": "2023-03-01", "end": "2023-08-01", "test_months": 2, "step_months": 1},
+    }
+
+    run_dir = run_fixed_wfo_compare(write_yaml("compare.yaml", comparison))
+
+    windows = pd.read_csv(run_dir / "windows.csv")
+    totals = json.loads((run_dir / "comparison_summary.json").read_text(encoding="utf-8"))
+    assert windows["start"].str[:7].tolist() == ["2023-03", "2023-04", "2023-05", "2023-06"]
+    assert windows["in_oos_total"].tolist() == [True, False, True, False]
+    assert (totals["windows"], totals["windows_in_oos_total"]) == (4, 2)
+    for side in ("baseline", "defensive"):
+        curve = pd.read_csv(run_dir / f"{side}_oos_equity.csv", parse_dates=["timestamp"])
+        trades = pd.read_csv(run_dir / f"{side}_oos_trades.csv")
+        march_and_may = windows.loc[[0, 2], f"{side}_return"]
+        assert len(trades) > 0
+        assert curve["timestamp"].is_unique
+        assert len(curve) == 6 * (31 + 30 + 31 + 30)
+        assert totals[f"{side}_total_oos_return"] == pytest.approx((1 + march_and_may).prod() - 1)
+        assert totals[f"{side}_total_oos_return"] == pytest.approx(trades["net_pnl"].sum() / 1000.0)

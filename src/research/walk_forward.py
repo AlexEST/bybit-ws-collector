@@ -78,6 +78,8 @@ def stitch_oos_results(
         curve = result.equity_curve.copy()
         if curve.empty:
             continue
+        if scaled_curves and curve["timestamp"].iloc[0] <= scaled_curves[-1]["timestamp"].iloc[-1]:
+            raise ValueError(f"{window_id} overlaps the window before it; stitching would count that period twice")
 
         scale_factor = portfolio_equity / result.metrics["initial_equity"]
         curve["window_id"] = window_id

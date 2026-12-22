@@ -351,6 +351,9 @@ Fixed frozen-vs-frozen rolling OOS comparison without optimization:
 python -m src.research.fixed_wfo_compare --config configs/walk_forward/btc_fixed_strategy_compare.yaml
 ```
 
+Test windows may overlap. Total OOS return, Sharpe and drawdown use only the windows marked `in_oos_total` in
+`windows.csv`, so each period counts once.
+
 Outputs under `runs/walk_forward/...`:
 
 - `windows.csv`

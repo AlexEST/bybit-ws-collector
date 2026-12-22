@@ -44,6 +44,18 @@ def generate_fixed_test_windows(
     return windows
 
 
+def non_overlapping_windows(windows: list[dict[str, pd.Timestamp]]) -> list[dict[str, pd.Timestamp]]:
+    """Keep the first window and each later one that starts once the last kept one has ended.
+
+    Whole windows are dropped rather than trimmed, so the trades still add up to the equity curve.
+    """
+    kept: list[dict[str, pd.Timestamp]] = []
+    for window in windows:
+        if not kept or window["start"] >= kept[-1]["end"]:
+            kept.append(window)
+    return kept
+
+
 def create_fixed_compare_dir(output_name: str) -> Path:
     timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     root = Path("runs") / "walk_forward" / f"{output_name}_{timestamp}"
@@ -95,6 +107,7 @@ def build_comparison_summary(windows: pd.DataFrame, baseline_metrics: dict[str, 
     ties = int((windows["winner"] == "tie").sum())
     return {
         "windows": int(len(windows)),
+        "windows_in_oos_total": int(windows["in_oos_total"].sum()),
         "defensive_wins": defensive_wins,
         "baseline_wins": baseline_wins,
         "ties": ties,
@@ -119,6 +132,7 @@ def build_summary_lines(summary: dict[str, Any]) -> list[str]:
         "# Fixed Rolling WFO Comparison",
         "",
         f"- Defensive wins: `{summary['defensive_wins']}` of `{summary['windows']}` windows. Baseline wins: `{summary['baseline_wins']}`. Ties: `{summary['ties']}`.",
+        f"- Total OOS return, Sharpe and max drawdown stitch the `{summary['windows_in_oos_total']}` windows that do not overlap, so each period counts once. Wins count every window.",
         f"- Defensive total OOS return: `{summary['defensive_total_oos_return']:.2%}` vs baseline `{summary['baseline_total_oos_return']:.2%}`.",
         f"- Defensive OOS Sharpe: `{summary['defensive_oos_sharpe']:.3f}` vs baseline `{summary['baseline_oos_sharpe']:.3f}`.",
         f"- Defensive OOS max drawdown: `{summary['defensive_oos_maxdd']:.2%}` vs baseline `{summary['baseline_oos_maxdd']:.2%}`.",
@@ -165,6 +179,8 @@ def run_fixed_wfo_compare(config_path: Path) -> Path:
     )
     if not windows:
         raise ValueError("No fixed WFO windows generated for the provided configuration")
+
+    oos_total_starts = {window["start"] for window in non_overlapping_windows(windows)}
 
     output_name = payload.get("report", {}).get("output_name", "btc_fixed_compare")
     root = create_fixed_compare_dir(output_name)
@@ -291,6 +307,7 @@ def run_fixed_wfo_compare(config_path: Path) -> Path:
                 "window_id": window_id,
                 "start": window["start"].isoformat(),
                 "end": window["end"].isoformat(),
+                "in_oos_total": window["start"] in oos_total_starts,
                 "baseline_return": baseline_return,
                 "defensive_return": defensive_return,
                 "delta_return": defensive_return - baseline_return,
@@ -312,12 +329,13 @@ def run_fixed_wfo_compare(config_path: Path) -> Path:
         raise ValueError("Fixed WFO comparison produced no completed windows")
     windows_df.to_csv(root / "windows.csv", index=False)
 
+    oos_total_ids = set(windows_df.loc[windows_df["in_oos_total"], "window_id"])
     baseline_curve, baseline_trades = stitch_oos_results(
-        baseline_results,
+        [(window_id, result) for window_id, result in baseline_results if window_id in oos_total_ids],
         initial_equity=float(baseline_payload["execution"]["initial_cash"]),
     )
     defensive_curve, defensive_trades = stitch_oos_results(
-        defensive_results,
+        [(window_id, result) for window_id, result in defensive_results if window_id in oos_total_ids],
         initial_equity=float(defensive_payload["execution"]["initial_cash"]),
     )
     baseline_curve.to_csv(root / "baseline_oos_equity.csv", index=False)

@@ -111,9 +111,28 @@ The similar return is a coincidence: single windows moved by up to 34 points. Ha
   the config does. Section 1 uses the config start as the first bar and is unchanged. The verdict and the
   holdout table are unchanged too: the holdout does not use this code.
 
-Known and not fixed: `configs/walk_forward/btc_fixed_strategy_compare.yaml` steps 3 months with 6-month tests, so
-its stitched curve has 27,344 rows for 14,192 distinct bars. Its total return, Sharpe and drawdown count most
-periods twice and should not be quoted.
+## 7. Follow-up: fixed WFO counted most periods twice
+
+`configs/walk_forward/btc_fixed_strategy_compare.yaml` steps 3 months with 6-month tests. The totals compounded all
+25 overlapping windows: 27,344 rows for 14,192 distinct bars. They now stitch only the 13 windows that do not
+overlap, which cover the same bars once. `windows.csv` marks them in `in_oos_total`. Per-window rows and win counts
+are unchanged.
+
+2019-09 to 2026-02, 4 bps fee + 2 bps slippage (optimistic costs):
+
+| | Baseline, before | Baseline, after | Defensive, before | Defensive, after |
+|---|---:|---:|---:|---:|
+| Total return | +254.4% | +104.2% | +260.2% | +105.9% |
+| Sharpe | 0.50 | 0.53 | 0.52 | 0.55 |
+| Max drawdown | -48.4% | -35.9% | -50.5% | -35.2% |
+| Trades | 358 | 181 | 338 | 171 |
+
+- Check: one continuous baseline run over the same period returns +109.6% with 180 trades, Sharpe 0.54 and
+  drawdown -35.9%.
+- The other 12 windows, shifted by 3 months, compound to +73.6% (baseline) and +75.0% (defensive).
+- Defensive still has no clear advantage: +1.7 points in total, and 11 wins, 6 losses and 8 ties over windows that overlap.
+- `stitch_oos_results` now raises an error on overlapping windows. `walk_forward.py` never produced any, so its
+  results do not change.
 
 ## Deviations and data notes
 
@@ -132,6 +151,8 @@ python -m src.research.walk_forward --config configs/validation/btc_walk_forward
 python -m src.research.validation --config configs/validation/multi_asset_donchian_4h.yaml
 python -m src.research.validation --config configs/validation/multi_asset_donchian_4h_extended.yaml
 python -m src.research.validation --config configs/validation/btc_post_2022_holdout.yaml
+# section 7
+python -m src.research.fixed_wfo_compare --config configs/walk_forward/btc_fixed_strategy_compare.yaml
 ```
 
 Data: `data/raw/audit_2026_12/` (gitignored), Bybit and Binance public endpoints.
