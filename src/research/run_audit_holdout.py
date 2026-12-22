@@ -83,7 +83,7 @@ def evaluate(data_root: Path) -> pd.DataFrame:
     ]
     with ProcessPoolExecutor(max_workers=8) as pool:
         sleeves = list(pool.map(run_sleeve, tasks))
-    rows = []
+    rows: list[dict[str, object]] = []
     for name in CONFIGURATIONS:
         for slippage in (PRIMARY_SLIPPAGE, INFORMATIONAL_SLIPPAGE):
             chosen = [s for s in sleeves if s.task.configuration == name and s.task.slippage == slippage]

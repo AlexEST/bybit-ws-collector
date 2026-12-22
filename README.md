@@ -31,6 +31,11 @@ Transparent Python research framework for BTCUSDT trend-following backtests on B
 
 ## Research Results Summary (as of 2026-05)
 
+> **Correction, 2026-12-22.** Every 4h Donchian number in this section was produced with a lookahead bug in the
+> daily regime filter and is too high. After the fix, BTC returns +54.6% and ETH +3.7% at 10 bps slippage
+> (the +110.99% and +53.74% below are also at 5 bps, not 10). The "structural edge confirmed" verdict is
+> withdrawn: the edge is not established. See [docs/audit_2026_12_report.md](docs/audit_2026_12_report.md).
+
 Honest summary of strategies tested through the research arc. All tests used realistic Bybit costs (taker 5 bps + slippage 10 bps) with pre-registered gates committed before running, and were honored on failure (no parameter iteration after a gate result).
 
 ### Single-strategy backtests on BTC and BTC+ETH
