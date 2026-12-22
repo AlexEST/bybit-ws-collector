@@ -134,6 +134,20 @@ are unchanged.
 - `stitch_oos_results` now raises an error on overlapping windows. `walk_forward.py` never produced any, so its
   results do not change.
 
+## 8. Follow-up: other README claims re-checked
+
+Re-run on the fixed code when the README was rewritten:
+
+- **Confirmed:** Donchian-1d (CAGR 3.45%, Sharpe 0.52, drawdown -10.67%), Bollinger reversion (profit factor 0.71 and
+  0.96), and the HyroTrader presets (0% full pass rate in 71 windows, target not reached in every one).
+- **Funding filter still fails its falsification test.** 2025-2026: filter +7.0% and +4.5%, reversed filter +12.0% and
+  +12.2%, no filter +8.4%. On the full history the 85/15 filter leads (+95.8% against +53.0%), but 90/10 does not (+42.1%).
+- **Wrong: "131 days underwater" for Donchian-1d.** It is 788 days, from 2024-03-04 to the end of the data.
+- **Wrong: an account live since 2020 would have breached the prop-firm limits.** Its lowest equity was 4,900 USDT, above the
+  4,500 floor. An account opened at the June 2022 peak would have breached, with a loss of 13%.
+
+Not re-run: the intraday strategies and the CVD test. They do not use the regime filter or the warm-up code.
+
 ## Deviations and data notes
 
 - Bybit returned error 10016 for old ETH klines. ETH bars before 2026-04-15 come from the stored file;
@@ -153,6 +167,11 @@ python -m src.research.validation --config configs/validation/multi_asset_donchi
 python -m src.research.validation --config configs/validation/btc_post_2022_holdout.yaml
 # section 7
 python -m src.research.fixed_wfo_compare --config configs/walk_forward/btc_fixed_strategy_compare.yaml
+# section 8 (audit_diagnostics covers Donchian-1d and the equity low)
+python -m src.research.validation --config configs/validation/btc_funding_filter_falsification.yaml
+python -m src.research.run_bollinger_reversion --config configs/multi_asset/btc_br_4h_bybit.yaml
+python -m src.research.run_bollinger_reversion --config configs/multi_asset/eth_br_4h_bybit.yaml
+python -m src.challenge.run_hyro_backtest --config configs/hyrotrader/btc_bybit_hyro_5k_balanced.yaml
 ```
 
 Data: `data/raw/audit_2026_12/` (gitignored), Bybit and Binance public endpoints.

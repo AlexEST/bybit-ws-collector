@@ -13,7 +13,7 @@ Transparent Python research framework for BTCUSDT trend-following backtests on *
 
 ## Repo Layout
 
-- [src/backtest/](src/backtest/) — `engine.py`, `execution.py`, `risk.py`, `portfolio.py`, `metrics.py`, `run_backtest.py`
+- [src/backtest/](src/backtest/) — `engine.py`, `execution.py`, `risk.py`, `portfolio.py`, `metrics.py`, `warmup.py`, `run_backtest.py`
 - [src/strategies/donchian_trend.py](src/strategies/donchian_trend.py) — only strategy in scope
 - [src/features/indicators.py](src/features/indicators.py) — Donchian, ATR, regime MA
 - [src/data/](src/data/) — Binance + Bybit public fetchers (klines, mark klines, funding); `bybit/` subpackage mirrors top-level Bybit fetchers
@@ -52,6 +52,14 @@ These are correctness-load-bearing. Do not break them when editing.
 
 [tests/test_no_lookahead.py](tests/test_no_lookahead.py) guards this; run it after touching strategy / feature code.
 
+### Indicator Warm-up
+
+- A run whose `start` is later than its data must get history back to `start - indicator_warmup(...)` ([src/backtest/warmup.py](src/backtest/warmup.py)). Never cut bars at `start` before the indicators see them: MA200 then uses up about 200 days of the window.
+- Metrics cover only the traded window and are measured from initial equity.
+- Stitched OOS curves must not overlap; `stitch_oos_results` raises an error if they do.
+
+[tests/test_indicator_warmup.py](tests/test_indicator_warmup.py) guards this.
+
 ### Frozen Configs Are Immutable
 
 Configs under [configs/frozen/](configs/frozen/) are anti-overfit snapshots used as holdout baselines. **Do not edit their parameters.** If you need a variant, add a new file.
@@ -70,7 +78,13 @@ Each backtest run writes a timestamped directory under `runs/` containing: `metr
 
 ## Decision Status (current)
 
-Baseline realistic-costs is the primary candidate. Defensive combo is experimental and was tuned after observing 2022, so its 2022 improvement is not independent evidence. Mark-replay results are preliminary until a strict zero-fallback rerun is reviewed. Required evidence before any paper/live step:
+No strategy has an established edge (audit of 2026-12-22, [docs/audit_2026_12_report.md](docs/audit_2026_12_report.md)). Donchian-4h on BTC+ETH has a pooled Sharpe of 0.46 with a 95% interval from -0.29 to 1.16. Both prop-firm gates fail.
+
+- Do not quote 4h Donchian results from before the audit: a regime lookahead inflated them.
+- All data up to 2026-12-21 is used. Do not tune on it; a new idea needs later data or a different source.
+- BTC+ETH was chosen after seeing 2025-2026, so that window is not out-of-sample for it.
+
+Defensive combo is experimental and was tuned after observing 2022, so its 2022 improvement is not independent evidence. It shows no clear advantage over the baseline in the fixed WFO comparison. Mark-replay results are preliminary until a strict zero-fallback rerun is reviewed. Required evidence before any paper/live step:
 
 1. positive performance at fee 5 bps + slippage 5 bps
 2. acceptable performance at slippage ≥ 10 bps

@@ -73,22 +73,28 @@ def leak_row(task: tuple[str, float, bool]) -> dict[str, Any]:
     }
 
 
-def risk_reduced_row(published: bool) -> dict[str, Any]:
-    runs = [run_engine(f"{a}_donchian_riskreduced_full.yaml", published_regime=published) for a in ("btc", "eth")]
+def risk_reduced_row(variant: tuple[str, str, bool]) -> dict[str, Any]:
+    label, config_suffix, published = variant
+    runs = [run_engine(f"{a}_donchian_{config_suffix}.yaml", published_regime=published) for a in ("btc", "eth")]
     combined = dual_asset_hyro_gate._combine_equity(runs[0].equity_curve, runs[1].equity_curve).set_index("timestamp")["equity"]
     trades = pd.concat([run.trades for run in runs])["net_pnl"]
     years = (combined.index[-1] - combined.index[0]).days / 365.25
     at_peak = combined.index[combined >= combined.cummax()]
     underwater = pd.Series(at_peak.append(combined.index[-1:])).diff().max()
+    drawdown = combined / combined.cummax() - 1
+    year_end = combined.groupby(combined.index.year).last()
     return {
-        "regime": "published" if published else "fixed",
+        "variant": label,
         "return_pct": 100 * (combined.iloc[-1] / INITIAL_BALANCE - 1),
         "cagr_pct": 100 * ((combined.iloc[-1] / INITIAL_BALANCE) ** (1 / years) - 1),
         "sharpe": sharpe_ratio(combined.resample("1D").last().pct_change().dropna()),
-        "max_dd_pct": 100 * (combined / combined.cummax() - 1).min(),
+        "max_dd_pct": 100 * drawdown.min(),
+        "max_dd_day": drawdown.idxmin().date(),
+        "lowest_equity": combined.min(),
         "underwater_days": underwater.days,
         "trades": len(trades),
         "profit_factor": trades[trades > 0].sum() / -trades[trades < 0].sum(),
+        **(100 * (year_end / year_end.shift(fill_value=INITIAL_BALANCE) - 1)).to_dict(),
     }
 
 
@@ -183,11 +189,12 @@ def main() -> None:
     pd.set_option("display.width", 220, "display.max_colwidth", 80)
     assets = [symbol.removesuffix("USDT").lower() for symbol in SIX_ASSETS]
     variants = [("as published", True, False), ("fixed regime", False, False), ("fixed regime, warm MA200", False, True)]
+    sizes = [("4h as published", "riskreduced_full", True), ("4h", "riskreduced_full", False), ("1d", "1d_riskreduced", False)]
     grid = [(s, w, m) for s in SIX_ASSETS[:2] for w in (20, 40, 55, 80, 120) for m in (2.0, 3.0, 4.0, 5.0)]
     held = [(name, symbol) for name, (_, symbols) in CONFIGURATIONS.items() for symbol in symbols] + [("buy and hold", s) for s in SIX_ASSETS]
     with ProcessPoolExecutor(max_workers=8) as pool:
         leak = pool.map(leak_row, [(a, s, p) for a in assets for s in (5.0, 10.0) for p in (True, False)])
-        reduced = pool.map(risk_reduced_row, [True, False])
+        reduced = pool.map(risk_reduced_row, sizes)
         gates = pool.map(gate_row, variants)
         entry_bar = pool.submit(entry_bar_stop_summary)
         concentration = pool.map(concentration_row, SIX_ASSETS)
