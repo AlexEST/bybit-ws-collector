@@ -180,7 +180,7 @@ Outputs:
 
 ## Baseline Backtest
 
-Baseline config: [configs/btc_donchian_4h.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/btc_donchian_4h.yaml>)
+Baseline config: [configs/btc_donchian_4h.yaml](configs/btc_donchian_4h.yaml)
 
 ```bash
 python -m src.backtest.run_backtest --config configs/btc_donchian_4h.yaml
@@ -215,14 +215,14 @@ Each run saves:
 
 Frozen candidate configs for anti-overfit validation:
 
-- [configs/frozen/btc_baseline_frozen.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/frozen/btc_baseline_frozen.yaml>)
-- [configs/frozen/btc_defensive_combo_frozen.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/frozen/btc_defensive_combo_frozen.yaml>)
-- [configs/frozen/btc_baseline_realistic_costs.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/frozen/btc_baseline_realistic_costs.yaml>)
-- [configs/frozen/btc_defensive_realistic_costs.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/frozen/btc_defensive_realistic_costs.yaml>)
-- [configs/frozen/btc_baseline_mark_replay.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/frozen/btc_baseline_mark_replay.yaml>)
-- [configs/frozen/btc_baseline_mark_replay_strict.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/frozen/btc_baseline_mark_replay_strict.yaml>)
-- [configs/frozen/btc_baseline_mark_replay_strict_explicit.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/frozen/btc_baseline_mark_replay_strict_explicit.yaml>)
-- [configs/frozen/btc_baseline_bybit_hyro_candidate.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/frozen/btc_baseline_bybit_hyro_candidate.yaml>)
+- [configs/frozen/btc_baseline_frozen.yaml](configs/frozen/btc_baseline_frozen.yaml)
+- [configs/frozen/btc_defensive_combo_frozen.yaml](configs/frozen/btc_defensive_combo_frozen.yaml)
+- [configs/frozen/btc_baseline_realistic_costs.yaml](configs/frozen/btc_baseline_realistic_costs.yaml)
+- [configs/frozen/btc_defensive_realistic_costs.yaml](configs/frozen/btc_defensive_realistic_costs.yaml)
+- [configs/frozen/btc_baseline_mark_replay.yaml](configs/frozen/btc_baseline_mark_replay.yaml)
+- [configs/frozen/btc_baseline_mark_replay_strict.yaml](configs/frozen/btc_baseline_mark_replay_strict.yaml)
+- [configs/frozen/btc_baseline_mark_replay_strict_explicit.yaml](configs/frozen/btc_baseline_mark_replay_strict_explicit.yaml)
+- [configs/frozen/btc_baseline_bybit_hyro_candidate.yaml](configs/frozen/btc_baseline_bybit_hyro_candidate.yaml)
 
 These are immutable snapshots for holdout and rolling OOS comparison. Defensive combo was created after diagnosing 2022, so better 2022 behavior is not independent evidence of edge. The real checks are post-2022 holdout and fixed rolling OOS comparison.
 
@@ -520,7 +520,7 @@ python -m src.data.fetch_mark_klines --symbol BTCUSDT --timeframes 4h --start 20
 
 Frozen mark-replay config:
 
-- [configs/frozen/btc_baseline_mark_replay.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/frozen/btc_baseline_mark_replay.yaml>)
+- [configs/frozen/btc_baseline_mark_replay.yaml](configs/frozen/btc_baseline_mark_replay.yaml)
 
 Design:
 
@@ -708,13 +708,13 @@ python -m src.reports.hyro_breach_analysis --run runs/hyrotrader_sweeps/<run>
 
 Phase-aware preset (same alpha logic, risk scheduling only):
 
-- [configs/hyrotrader/btc_bybit_hyro_5k_phase_aware.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/hyrotrader/btc_bybit_hyro_5k_phase_aware.yaml>)
+- [configs/hyrotrader/btc_bybit_hyro_5k_phase_aware.yaml](configs/hyrotrader/btc_bybit_hyro_5k_phase_aware.yaml)
 
 Timeframe candidates with unchanged Donchian+ATR family:
 
-- [configs/hyrotrader/btc_bybit_hyro_5k_1h.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/hyrotrader/btc_bybit_hyro_5k_1h.yaml>)
-- [configs/hyrotrader/btc_bybit_hyro_5k_2h.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/hyrotrader/btc_bybit_hyro_5k_2h.yaml>)
-- [configs/hyrotrader/btc_bybit_hyro_5k_4h.yaml](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/configs/hyrotrader/btc_bybit_hyro_5k_4h.yaml>)
+- [configs/hyrotrader/btc_bybit_hyro_5k_1h.yaml](configs/hyrotrader/btc_bybit_hyro_5k_1h.yaml)
+- [configs/hyrotrader/btc_bybit_hyro_5k_2h.yaml](configs/hyrotrader/btc_bybit_hyro_5k_2h.yaml)
+- [configs/hyrotrader/btc_bybit_hyro_5k_4h.yaml](configs/hyrotrader/btc_bybit_hyro_5k_4h.yaml)
 
 Decision rule before buying challenge:
 
@@ -748,13 +748,13 @@ Paper candidate status from a non-strict mark replay should be treated as prelim
 
 ## Paper Execution Design
 
-Design note: [docs/paper_execution_design.md](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/docs/paper_execution_design.md>)
+Design note: [docs/paper_execution_design.md](docs/paper_execution_design.md)
 
 ## Mark Price Limitation And Next Step
 
 Backtest uses OHLC candles and simplified execution assumptions. For Binance Futures, stop behavior and liquidation engines are mark-price-aware and venue-specific. Mark replay is required before any serious paper/live decision.
 
-Design note: [docs/mark_price_replay_todo.md](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/docs/mark_price_replay_todo.md>)
+Design note: [docs/mark_price_replay_todo.md](docs/mark_price_replay_todo.md)
 
 ## Current Decision Status (2026-12)
 
@@ -766,24 +766,24 @@ does not prove live profitability.
 
 ## Main Files
 
-- [src/backtest/engine.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/backtest/engine.py>)
-- [src/backtest/run_backtest.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/backtest/run_backtest.py>)
-- [src/research/validation.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/research/validation.py>)
-- [src/research/fixed_wfo_compare.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/research/fixed_wfo_compare.py>)
-- [src/reports/trade_compare.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/reports/trade_compare.py>)
-- [src/reports/liquidation_safety.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/reports/liquidation_safety.py>)
-- [src/reports/mark_price_alignment.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/reports/mark_price_alignment.py>)
-- [src/reports/stop_trigger_diff.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/reports/stop_trigger_diff.py>)
-- [src/reports/mark_coverage_audit.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/reports/mark_coverage_audit.py>)
-- [src/reports/top_delta_trade_audit.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/reports/top_delta_trade_audit.py>)
-- [src/reports/candidate_decision.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/reports/candidate_decision.py>)
-- [src/data/fetch_bybit_klines.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/data/fetch_bybit_klines.py>)
-- [src/data/fetch_bybit_mark_klines.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/data/fetch_bybit_mark_klines.py>)
-- [src/data/fetch_bybit_funding.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/data/fetch_bybit_funding.py>)
-- [src/data/bybit/fetch_bybit_klines.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/data/bybit/fetch_bybit_klines.py>)
-- [src/data/bybit/fetch_bybit_mark_klines.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/data/bybit/fetch_bybit_mark_klines.py>)
-- [src/data/bybit/fetch_bybit_funding.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/data/bybit/fetch_bybit_funding.py>)
-- [src/reports/bybit_data_coverage.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/reports/bybit_data_coverage.py>)
-- [src/challenge/run_hyro_backtest.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/challenge/run_hyro_backtest.py>)
-- [src/challenge/hyro_simulator.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/challenge/hyro_simulator.py>)
-- [src/reports/hyro_candidate_decision.py](<e:/01_CODE/01_TRADING/BINANCE_STRATEGY_RESEARCH/src/reports/hyro_candidate_decision.py>)
+- [src/backtest/engine.py](src/backtest/engine.py)
+- [src/backtest/run_backtest.py](src/backtest/run_backtest.py)
+- [src/research/validation.py](src/research/validation.py)
+- [src/research/fixed_wfo_compare.py](src/research/fixed_wfo_compare.py)
+- [src/reports/trade_compare.py](src/reports/trade_compare.py)
+- [src/reports/liquidation_safety.py](src/reports/liquidation_safety.py)
+- [src/reports/mark_price_alignment.py](src/reports/mark_price_alignment.py)
+- [src/reports/stop_trigger_diff.py](src/reports/stop_trigger_diff.py)
+- [src/reports/mark_coverage_audit.py](src/reports/mark_coverage_audit.py)
+- [src/reports/top_delta_trade_audit.py](src/reports/top_delta_trade_audit.py)
+- [src/reports/candidate_decision.py](src/reports/candidate_decision.py)
+- [src/data/fetch_bybit_klines.py](src/data/fetch_bybit_klines.py)
+- [src/data/fetch_bybit_mark_klines.py](src/data/fetch_bybit_mark_klines.py)
+- [src/data/fetch_bybit_funding.py](src/data/fetch_bybit_funding.py)
+- [src/data/bybit/fetch_bybit_klines.py](src/data/bybit/fetch_bybit_klines.py)
+- [src/data/bybit/fetch_bybit_mark_klines.py](src/data/bybit/fetch_bybit_mark_klines.py)
+- [src/data/bybit/fetch_bybit_funding.py](src/data/bybit/fetch_bybit_funding.py)
+- [src/reports/bybit_data_coverage.py](src/reports/bybit_data_coverage.py)
+- [src/challenge/run_hyro_backtest.py](src/challenge/run_hyro_backtest.py)
+- [src/challenge/hyro_simulator.py](src/challenge/hyro_simulator.py)
+- [src/reports/hyro_candidate_decision.py](src/reports/hyro_candidate_decision.py)
