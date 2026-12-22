@@ -11,9 +11,10 @@ import yaml
 from src.backtest.engine import BacktestResult
 from src.backtest.metrics import compute_metrics, metrics_frame
 from src.backtest.run_backtest import execute_backtest_from_frames, run_backtest_from_frames
+from src.backtest.warmup import indicator_warmup
 from src.features.indicators import TIMEFRAME_TO_DELTA
 from src.reports.report import create_run_dir, save_equity_curve_plot
-from src.research.common import apply_overrides, isoformat_or_none, iter_grid, load_base_data, slice_dataframe, to_builtin, to_utc_timestamp
+from src.research.common import MarketFrames, apply_overrides, isoformat_or_none, iter_grid, load_base_data, to_builtin, to_utc_timestamp
 
 
 TRADE_SCALE_COLUMNS = ["quantity", "gross_pnl", "net_pnl", "fees", "funding_pnl"]
@@ -77,8 +78,10 @@ def stitch_oos_results(
         curve = result.equity_curve.copy()
         if curve.empty:
             continue
+        if scaled_curves and curve["timestamp"].iloc[0] <= scaled_curves[-1]["timestamp"].iloc[-1]:
+            raise ValueError(f"{window_id} overlaps the window before it; stitching would count that period twice")
 
-        scale_factor = portfolio_equity / float(curve["equity"].iloc[0])
+        scale_factor = portfolio_equity / result.metrics["initial_equity"]
         curve["window_id"] = window_id
         curve["scale_factor"] = scale_factor
         curve["equity"] = curve["equity"] * scale_factor
@@ -107,6 +110,7 @@ def run_walk_forward(config_path: Path) -> Path:
 
     base_config_path = Path(walk_forward_payload["base_config"])
     base_payload, bars, funding, mark_bars = load_base_data(base_config_path)
+    market = MarketFrames(bars, funding, mark_bars)
     timeframe = base_payload["timeframe"]
     timeframe_delta = TIMEFRAME_TO_DELTA[timeframe]
 
@@ -134,53 +138,10 @@ def run_walk_forward(config_path: Path) -> Path:
 
     for index, window in enumerate(windows, start=1):
         window_id = f"window_{index:03d}"
-        train_bars = slice_dataframe(
-            bars,
-            time_column="open_time",
-            start=window["train_start"],
-            end=window["train_end"],
-            end_inclusive=False,
-        )
-        train_funding = slice_dataframe(
-            funding,
-            time_column="funding_time",
-            start=window["train_start"],
-            end=window["train_end"],
-            end_inclusive=False,
-        )
-        train_mark = None
-        if mark_bars is not None:
-            train_mark = slice_dataframe(
-                mark_bars,
-                time_column="open_time",
-                start=window["train_start"],
-                end=window["train_end"],
-                end_inclusive=False,
-            )
-        test_bars = slice_dataframe(
-            bars,
-            time_column="open_time",
-            start=window["test_start"],
-            end=window["test_end"],
-            end_inclusive=False,
-        )
-        test_funding = slice_dataframe(
-            funding,
-            time_column="funding_time",
-            start=window["test_start"],
-            end=window["test_end"],
-            end_inclusive=False,
-        )
-        test_mark = None
-        if mark_bars is not None:
-            test_mark = slice_dataframe(
-                mark_bars,
-                time_column="open_time",
-                start=window["test_start"],
-                end=window["test_end"],
-                end_inclusive=False,
-            )
-        if train_bars.empty or test_bars.empty:
+        traded_windows = [
+            market.between(window[f"{role}_start"], window[f"{role}_end"], end_inclusive=False) for role in ("train", "test")
+        ]
+        if any(traded.bars.empty for traded in traded_windows):
             continue
 
         train_rows: list[dict[str, Any]] = []
@@ -188,11 +149,13 @@ def run_walk_forward(config_path: Path) -> Path:
             train_payload = apply_overrides(base_payload, overrides)
             train_payload["start"] = isoformat_or_none(window["train_start"])
             train_payload["end"] = isoformat_or_none(window["train_end"])
+            train_history_start = window["train_start"] - indicator_warmup(train_payload)
+            train = market.between(train_history_start, window["train_end"], end_inclusive=False)
             _, train_result = run_backtest_from_frames(
                 config_payload=train_payload,
-                bars=train_bars,
-                funding=train_funding,
-                mark_bars=train_mark,
+                bars=train.bars,
+                funding=train.funding,
+                mark_bars=train.mark_bars,
             )
             train_row: dict[str, Any] = {"window_id": window_id}
             train_row.update(overrides)
@@ -208,11 +171,13 @@ def run_walk_forward(config_path: Path) -> Path:
         test_payload["start"] = isoformat_or_none(window["test_start"])
         test_payload["end"] = isoformat_or_none(window["test_end"])
         test_payload["report"]["run_name"] = f"{walk_forward_payload.get('artifact_prefix', 'walk_forward')}_{window_id}_oos"
+        test_history_start = window["test_start"] - indicator_warmup(test_payload)
+        test = market.between(test_history_start, window["test_end"], end_inclusive=False)
         test_result, run_dir = execute_backtest_from_frames(
             config_payload=test_payload,
-            bars=test_bars,
-            funding=test_funding,
-            mark_bars=test_mark,
+            bars=test.bars,
+            funding=test.funding,
+            mark_bars=test.mark_bars,
             run_root=str(root),
         )
         oos_results.append((window_id, test_result))
@@ -225,8 +190,8 @@ def run_walk_forward(config_path: Path) -> Path:
             "train_end_exclusive": isoformat_or_none(window["train_end"]),
             "test_start": isoformat_or_none(window["test_start"]),
             "test_end_exclusive": isoformat_or_none(window["test_end"]),
-            "train_bars": len(train_bars),
-            "test_bars": len(test_bars),
+            "train_bars": int(best_train_row["bars"]),
+            "test_bars": len(test_result.equity_curve),
         }
         for key in grid.keys():
             row[f"best_{key}"] = best_train_row[key]
@@ -255,6 +220,7 @@ def run_walk_forward(config_path: Path) -> Path:
         equity_curve=combined_curve,
         trades=combined_trades,
         timeframe=timeframe,
+        initial_equity=float(base_payload["execution"]["initial_cash"]),
     )
     aggregate_metrics["windows"] = float(len(window_summary))
     aggregate_metrics["positive_test_window_rate"] = float((window_summary["test_total_return"] > 0.0).mean())

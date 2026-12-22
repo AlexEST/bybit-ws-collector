@@ -60,7 +60,9 @@ def resample_ohlcv_from_close_time(
     frame["bar_close_time"] = frame["open_time"] + TIMEFRAME_TO_DELTA[base_timeframe]
     resampled = (
         frame.set_index("bar_close_time")
-        .resample(TIMEFRAME_TO_FREQ[regime_timeframe])
+        # Bars are keyed by close time, so a period owns (start, end] and is only known at its end.
+        # The pandas default (left/left) stamps it with its start and leaks up to one period of future closes.
+        .resample(TIMEFRAME_TO_FREQ[regime_timeframe], closed="right", label="right")
         .agg(
             {
                 "open": "first",

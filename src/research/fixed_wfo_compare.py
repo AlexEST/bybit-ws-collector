@@ -10,9 +10,9 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import yaml
 
-from src.backtest.engine import BacktestResult
 from src.backtest.metrics import compute_metrics
 from src.backtest.run_backtest import run_backtest_from_frames
+from src.backtest.warmup import indicator_warmup
 from src.data.storage import write_dataframe
 from src.features.indicators import TIMEFRAME_TO_DELTA
 from src.reports.common import MARK_PRICE_WARNING, write_markdown
@@ -44,58 +44,23 @@ def generate_fixed_test_windows(
     return windows
 
 
+def non_overlapping_windows(windows: list[dict[str, pd.Timestamp]]) -> list[dict[str, pd.Timestamp]]:
+    """Keep the first window and each later one that starts once the last kept one has ended.
+
+    Whole windows are dropped rather than trimmed, so the trades still add up to the equity curve.
+    """
+    kept: list[dict[str, pd.Timestamp]] = []
+    for window in windows:
+        if not kept or window["start"] >= kept[-1]["end"]:
+            kept.append(window)
+    return kept
+
+
 def create_fixed_compare_dir(output_name: str) -> Path:
     timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     root = Path("runs") / "walk_forward" / f"{output_name}_{timestamp}"
     root.mkdir(parents=True, exist_ok=False)
     return root
-
-
-def estimate_warmup_bars(config_payload: dict[str, Any]) -> int:
-    timeframe = config_payload["timeframe"]
-    strategy = config_payload["strategy"]
-    base_delta = TIMEFRAME_TO_DELTA[timeframe]
-    regime_delta = TIMEFRAME_TO_DELTA[strategy["regime_timeframe"]]
-    bars_per_regime = max(int(regime_delta / base_delta), 1)
-    regime_bars = int(strategy["regime_ma_window"]) * bars_per_regime + bars_per_regime + 2
-    signal_bars = max(int(strategy["donchian_window"]), int(strategy["atr_window"])) + 5
-    return max(regime_bars, signal_bars)
-
-
-def trim_result_to_window(
-    result: BacktestResult,
-    *,
-    start: pd.Timestamp,
-    end_exclusive: pd.Timestamp,
-    timeframe: str,
-) -> BacktestResult:
-    signals = result.signals.copy()
-    if not signals.empty and "open_time" in signals.columns:
-        signals = signals[(signals["open_time"] >= start) & (signals["open_time"] < end_exclusive)].reset_index(drop=True)
-
-    equity_curve = result.equity_curve.copy()
-    equity_curve = equity_curve[
-        (equity_curve["timestamp"] >= start) & (equity_curve["timestamp"] < end_exclusive)
-    ].reset_index(drop=True)
-
-    trades = result.trades.copy()
-    if not trades.empty and "entry_time" in trades.columns:
-        trades = trades[(trades["entry_time"] >= start) & (trades["entry_time"] < end_exclusive)].reset_index(drop=True)
-
-    funding_ledger = result.funding_ledger.copy()
-    if not funding_ledger.empty and "timestamp" in funding_ledger.columns:
-        funding_ledger = funding_ledger[
-            (funding_ledger["timestamp"] >= start) & (funding_ledger["timestamp"] < end_exclusive)
-        ].reset_index(drop=True)
-
-    metrics = compute_metrics(equity_curve, trades, timeframe)
-    return BacktestResult(
-        signals=signals,
-        equity_curve=equity_curve,
-        trades=trades,
-        funding_ledger=funding_ledger,
-        metrics=metrics,
-    )
 
 
 def compute_drawdown(curve: pd.DataFrame) -> pd.DataFrame:
@@ -142,6 +107,7 @@ def build_comparison_summary(windows: pd.DataFrame, baseline_metrics: dict[str, 
     ties = int((windows["winner"] == "tie").sum())
     return {
         "windows": int(len(windows)),
+        "windows_in_oos_total": int(windows["in_oos_total"].sum()),
         "defensive_wins": defensive_wins,
         "baseline_wins": baseline_wins,
         "ties": ties,
@@ -166,6 +132,7 @@ def build_summary_lines(summary: dict[str, Any]) -> list[str]:
         "# Fixed Rolling WFO Comparison",
         "",
         f"- Defensive wins: `{summary['defensive_wins']}` of `{summary['windows']}` windows. Baseline wins: `{summary['baseline_wins']}`. Ties: `{summary['ties']}`.",
+        f"- Total OOS return, Sharpe and max drawdown stitch the `{summary['windows_in_oos_total']}` windows that do not overlap, so each period counts once. Wins count every window.",
         f"- Defensive total OOS return: `{summary['defensive_total_oos_return']:.2%}` vs baseline `{summary['baseline_total_oos_return']:.2%}`.",
         f"- Defensive OOS Sharpe: `{summary['defensive_oos_sharpe']:.3f}` vs baseline `{summary['baseline_oos_sharpe']:.3f}`.",
         f"- Defensive OOS max drawdown: `{summary['defensive_oos_maxdd']:.2%}` vs baseline `{summary['baseline_oos_maxdd']:.2%}`.",
@@ -213,10 +180,11 @@ def run_fixed_wfo_compare(config_path: Path) -> Path:
     if not windows:
         raise ValueError("No fixed WFO windows generated for the provided configuration")
 
+    oos_total_starts = {window["start"] for window in non_overlapping_windows(windows)}
+
     output_name = payload.get("report", {}).get("output_name", "btc_fixed_compare")
     root = create_fixed_compare_dir(output_name)
-    warmup_bars = max(estimate_warmup_bars(baseline_payload), estimate_warmup_bars(defensive_payload))
-    warmup_delta = timeframe_delta * warmup_bars
+    warmup_delta = max(indicator_warmup(baseline_payload), indicator_warmup(defensive_payload))
 
     window_rows: list[dict[str, Any]] = []
     baseline_results = []
@@ -285,31 +253,19 @@ def run_fixed_wfo_compare(config_path: Path) -> Path:
         defensive_run_payload["start"] = warmup_start.isoformat()
         defensive_run_payload["end"] = window["end"].isoformat()
 
-        baseline_config, baseline_raw_result = run_backtest_from_frames(
+        baseline_config, baseline_result = run_backtest_from_frames(
             config_payload=baseline_run_payload,
             bars=baseline_test_bars,
             funding=baseline_test_funding,
             mark_bars=baseline_test_mark,
             start_trading_at=window["start"],
         )
-        defensive_config, defensive_raw_result = run_backtest_from_frames(
+        defensive_config, defensive_result = run_backtest_from_frames(
             config_payload=defensive_run_payload,
             bars=defensive_test_bars,
             funding=defensive_test_funding,
             mark_bars=defensive_test_mark,
             start_trading_at=window["start"],
-        )
-        baseline_result = trim_result_to_window(
-            baseline_raw_result,
-            start=window["start"],
-            end_exclusive=window["end"],
-            timeframe=timeframe,
-        )
-        defensive_result = trim_result_to_window(
-            defensive_raw_result,
-            start=window["start"],
-            end_exclusive=window["end"],
-            timeframe=timeframe,
         )
         baseline_run_dir = create_run_dir(baseline_config.report.run_name, root=str(root))
         defensive_run_dir = create_run_dir(defensive_config.report.run_name, root=str(root))
@@ -351,6 +307,7 @@ def run_fixed_wfo_compare(config_path: Path) -> Path:
                 "window_id": window_id,
                 "start": window["start"].isoformat(),
                 "end": window["end"].isoformat(),
+                "in_oos_total": window["start"] in oos_total_starts,
                 "baseline_return": baseline_return,
                 "defensive_return": defensive_return,
                 "delta_return": defensive_return - baseline_return,
@@ -372,12 +329,13 @@ def run_fixed_wfo_compare(config_path: Path) -> Path:
         raise ValueError("Fixed WFO comparison produced no completed windows")
     windows_df.to_csv(root / "windows.csv", index=False)
 
+    oos_total_ids = set(windows_df.loc[windows_df["in_oos_total"], "window_id"])
     baseline_curve, baseline_trades = stitch_oos_results(
-        baseline_results,
+        [(window_id, result) for window_id, result in baseline_results if window_id in oos_total_ids],
         initial_equity=float(baseline_payload["execution"]["initial_cash"]),
     )
     defensive_curve, defensive_trades = stitch_oos_results(
-        defensive_results,
+        [(window_id, result) for window_id, result in defensive_results if window_id in oos_total_ids],
         initial_equity=float(defensive_payload["execution"]["initial_cash"]),
     )
     baseline_curve.to_csv(root / "baseline_oos_equity.csv", index=False)

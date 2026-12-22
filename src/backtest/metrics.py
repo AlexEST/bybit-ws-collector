@@ -20,16 +20,20 @@ def compute_metrics(
     equity_curve: pd.DataFrame,
     trades: pd.DataFrame,
     timeframe: str,
+    *,
+    initial_equity: float | None = None,
 ) -> dict[str, float]:
+    """Pass initial_equity when the first bar may already hold a trade; otherwise its close is the base."""
     if equity_curve.empty:
         raise ValueError("Equity curve is empty")
 
     periods_per_year = PERIODS_PER_YEAR[timeframe]
-    returns = equity_curve["equity"].pct_change().fillna(0.0)
-    running_max = equity_curve["equity"].cummax()
+    base_equity = float(equity_curve["equity"].iloc[0]) if initial_equity is None else initial_equity
+    returns = equity_curve["equity"].pct_change().fillna(equity_curve["equity"].iloc[0] / base_equity - 1.0)
+    running_max = equity_curve["equity"].cummax().clip(lower=base_equity)
     drawdown = equity_curve["equity"] / running_max - 1.0
 
-    total_return = equity_curve["equity"].iloc[-1] / equity_curve["equity"].iloc[0] - 1.0
+    total_return = equity_curve["equity"].iloc[-1] / base_equity - 1.0
     span_days = max(
         (equity_curve["timestamp"].iloc[-1] - equity_curve["timestamp"].iloc[0]).total_seconds() / 86_400.0,
         1e-9,
@@ -37,7 +41,7 @@ def compute_metrics(
     years = span_days / 365.25
     cagr = math.nan
     if years > 0.0:
-        cagr = equity_curve["equity"].iloc[-1] / equity_curve["equity"].iloc[0]
+        cagr = equity_curve["equity"].iloc[-1] / base_equity
         cagr = cagr ** (1.0 / years) - 1.0
 
     volatility = returns.std(ddof=0) * math.sqrt(periods_per_year)
@@ -48,7 +52,7 @@ def compute_metrics(
     calmar = math.nan if max_drawdown == 0 else cagr / abs(max_drawdown)
 
     metrics: dict[str, float] = {
-        "initial_equity": float(equity_curve["equity"].iloc[0]),
+        "initial_equity": float(base_equity),
         "final_equity": float(equity_curve["equity"].iloc[-1]),
         "total_return": float(total_return),
         "cagr": float(cagr),

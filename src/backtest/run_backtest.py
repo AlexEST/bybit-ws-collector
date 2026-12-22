@@ -4,9 +4,11 @@ import argparse
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 import yaml
 
 from src.backtest.engine import BacktestConfig, BacktestResult, run_backtest
+from src.backtest.warmup import indicator_warmup, trim_to_requested_start
 from src.config_utils import normalize_config_payload
 from src.data.source_resolver import resolve_data_source_paths
 from src.data.storage import load_funding, load_klines, load_mark_klines, write_dataframe
@@ -26,6 +28,7 @@ def run_backtest_from_frames(
     *,
     start_trading_at=None,
 ) -> tuple[BacktestConfig, BacktestResult]:
+    """Bars before the start only warm the indicators; the result covers the bars from the start on."""
     resolved_payload = resolve_data_source_paths(config_payload)
     normalized_payload = normalize_config_payload(resolved_payload)
     config = BacktestConfig.from_dict(normalized_payload)
@@ -36,7 +39,7 @@ def run_backtest_from_frames(
         mark_bars=mark_bars,
         start_trading_at=start_trading_at,
     )
-    return config, result
+    return config, trim_to_requested_start(result, config.timeframe)
 
 
 def execute_backtest_from_frames(
@@ -72,13 +75,16 @@ def execute_backtest(
     resolved_payload = resolve_data_source_paths(config_payload)
     normalized_payload = normalize_config_payload(resolved_payload)
     config = BacktestConfig.from_dict(normalized_payload)
-    klines = load_klines(Path(config.data.klines_path), start=config.start, end=config.end)
-    funding = load_funding(Path(config.data.funding_path), start=config.start, end=config.end)
+    history_start = None
+    if config.start:
+        history_start = (pd.Timestamp(config.start) - indicator_warmup(resolved_payload)).isoformat()
+    klines = load_klines(Path(config.data.klines_path), start=history_start, end=config.end)
+    funding = load_funding(Path(config.data.funding_path), start=history_start, end=config.end)
     mark_bars = None
     if config.data.mark_klines_path:
         mark_path = Path(config.data.mark_klines_path)
         if mark_path.exists():
-            mark_bars = load_mark_klines(mark_path, start=config.start, end=config.end)
+            mark_bars = load_mark_klines(mark_path, start=history_start, end=config.end)
     return execute_backtest_from_frames(
         config_payload=config_payload,
         bars=klines,
