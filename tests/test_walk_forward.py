@@ -36,7 +36,7 @@ def test_stitch_oos_results_scales_future_windows() -> None:
         ),
         trades=pd.DataFrame({"net_pnl": [10.0], "return_pct": [0.1], "quantity": [1.0]}),
         funding_ledger=pd.DataFrame(),
-        metrics={},
+        metrics={"initial_equity": 100.0},
     )
     result_b = BacktestResult(
         signals=pd.DataFrame(),
@@ -52,7 +52,7 @@ def test_stitch_oos_results_scales_future_windows() -> None:
         ),
         trades=pd.DataFrame({"net_pnl": [10.0], "return_pct": [0.1], "quantity": [1.0]}),
         funding_ledger=pd.DataFrame(),
-        metrics={},
+        metrics={"initial_equity": 100.0},
     )
 
     combined_curve, combined_trades = stitch_oos_results(

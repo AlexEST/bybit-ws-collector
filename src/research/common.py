@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import itertools
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -40,15 +41,14 @@ def iter_grid(grid: dict[str, list[Any]]) -> list[dict[str, Any]]:
 
 
 def load_base_data(base_config_path: Path) -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame, pd.DataFrame | None]:
+    """Load all stored history up to the config end. Callers pick their window and its warm-up."""
     config_payload = resolve_data_source_paths(load_config_payload(base_config_path))
     klines = load_klines(
         Path(config_payload["data"]["klines_path"]),
-        start=config_payload.get("start"),
         end=config_payload.get("end"),
     )
     funding = load_funding(
         Path(config_payload["data"]["funding_path"]),
-        start=config_payload.get("start"),
         end=config_payload.get("end"),
     )
     mark_bars = None
@@ -58,7 +58,6 @@ def load_base_data(base_config_path: Path) -> tuple[dict[str, Any], pd.DataFrame
         if mark_path_obj.exists():
             mark_bars = load_mark_klines(
                 mark_path_obj,
-                start=config_payload.get("start"),
                 end=config_payload.get("end"),
             )
     return config_payload, klines, funding, mark_bars
@@ -92,6 +91,20 @@ def slice_dataframe(
         else:
             sliced = sliced[sliced[time_column] < end_ts]
     return sliced.reset_index(drop=True)
+
+
+@dataclass(frozen=True)
+class MarketFrames:
+    bars: pd.DataFrame
+    funding: pd.DataFrame
+    mark_bars: pd.DataFrame | None
+
+    def between(self, start: pd.Timestamp | None, end: str | pd.Timestamp | None, *, end_inclusive: bool) -> MarketFrames:
+        def cut(frame: pd.DataFrame, time_column: str) -> pd.DataFrame:
+            return slice_dataframe(frame, time_column, start, end, end_inclusive=end_inclusive)
+
+        mark_bars = None if self.mark_bars is None else cut(self.mark_bars, "open_time")
+        return MarketFrames(cut(self.bars, "open_time"), cut(self.funding, "funding_time"), mark_bars)
 
 
 def slugify(value: str) -> str:

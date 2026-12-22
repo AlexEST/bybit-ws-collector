@@ -11,10 +11,11 @@ import yaml
 
 from src.backtest.metrics import metrics_frame
 from src.backtest.run_backtest import execute_backtest_from_frames
+from src.backtest.warmup import indicator_warmup
 from src.reports.common import MARK_PRICE_WARNING, write_markdown
 from src.reports.liquidation_safety import build_liquidation_safety_report
 from src.reports.report import create_run_dir
-from src.research.common import apply_overrides, iter_grid, load_base_data, slice_dataframe, slugify
+from src.research.common import MarketFrames, apply_overrides, iter_grid, load_base_data, slugify, to_utc_timestamp
 
 
 def compute_yearly_diagnostics(equity_curve: pd.DataFrame) -> dict[str, Any]:
@@ -626,32 +627,6 @@ def run_validation(validation_path: Path) -> Path:
             config_name = scenario.get("config_name", scenario_name)
             config_path = Path(scenario["config_path"])
             base_payload, bars, funding, mark_bars = cache[str(config_path)]
-            period_bars = slice_dataframe(
-                bars,
-                time_column="open_time",
-                start=period_start,
-                end=period_end,
-                end_inclusive=True,
-            )
-            period_funding = slice_dataframe(
-                funding,
-                time_column="funding_time",
-                start=period_start,
-                end=period_end,
-                end_inclusive=True,
-            )
-            period_mark_bars = None
-            if mark_bars is not None:
-                period_mark_bars = slice_dataframe(
-                    mark_bars,
-                    time_column="open_time",
-                    start=period_start,
-                    end=period_end,
-                    end_inclusive=True,
-                )
-            if period_bars.empty:
-                raise ValueError(f"Validation period {period_name} produced no bars for {config_path}")
-
             overrides = scenario.get("overrides", {})
             payload = apply_overrides(base_payload, overrides)
             payload["report"]["run_name"] = (
@@ -662,11 +637,16 @@ def run_validation(validation_path: Path) -> Path:
                 payload["start"] = period_start
             if period_end is not None:
                 payload["end"] = period_end
+            window_start = to_utc_timestamp(payload.get("start"))
+            history_start = None if window_start is None else window_start - indicator_warmup(payload)
+            frames = MarketFrames(bars, funding, mark_bars).between(history_start, period_end, end_inclusive=True)
+            if frames.bars.empty or (window_start is not None and frames.bars["open_time"].iloc[-1] < window_start):
+                raise ValueError(f"Validation period {period_name} produced no bars for {config_path}")
             result, run_dir = execute_backtest_from_frames(
                 config_payload=payload,
-                bars=period_bars,
-                funding=period_funding,
-                mark_bars=period_mark_bars,
+                bars=frames.bars,
+                funding=frames.funding,
+                mark_bars=frames.mark_bars,
                 run_root=str(validation_root),
             )
             stop_exits = 0
